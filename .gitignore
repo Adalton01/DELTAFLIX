@@ -1,0 +1,53 @@
+# Tizen Studio output and local state
+.buildResult/
+*.wgt
+*.wgt.sign
+*.keystore
+*.p12
+*.pfx
+*.cer
+*.crt
+*.pem
+*.key
+*.p8
+*.jks
+*.provisionprofile
+profiles.xml
+certificate-profile.xml
+
+# Credentials and environment files
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+*secret*
+*credential*
+*password*
+*token*
+*playlist*.m3u
+*playlist*.m3u8
+*epg*.xml
+*epg*.xml.gz
+
+# Local editor and operating-system state
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+*.bak
+*.log
+*.sqlite
+*.db
+
+# Runtime/build caches
+node_modules/
+npm-debug.log*
+coverage/
+.cache/
+tmp/
+temp/
