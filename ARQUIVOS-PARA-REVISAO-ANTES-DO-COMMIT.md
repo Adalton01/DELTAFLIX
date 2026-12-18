@@ -1,6 +1,6 @@
-# Arquivos candidatos ao primeiro commit
+# Arquivos incluídos no commit inicial local
 
-Nenhum arquivo foi staged, commitado ou enviado. Esta lista registra todos os arquivos que `git ls-files --others --exclude-standard` identifica neste clone, mais este manifesto.
+O commit inicial local `8b64aaa` contém estes arquivos. Nenhum push foi feito. Esta lista registra o conteúdo completo desse commit, incluindo este manifesto.
 
 Total: **86 arquivos**.
 

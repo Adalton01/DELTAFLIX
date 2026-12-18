@@ -6,7 +6,7 @@
 - Destino: clone local `DELTAFLIX`, originalmente vazio e sem commits. `origin` aponta para `https://github.com/Adalton01/DELTAFLIX.git`.
 - O Git detectado ao executar comandos na árvore original sobe até `C:\Users\Dalton\Desktop` e tem `origin` `Adalton01/qa-lab`. Não foi alterado; essa raiz também contém projetos e mudanças não relacionadas.
 - A verificação remota não foi concluída: a CLI GitHub local tem token inválido e a rede recusou conexões GitHub. A privacidade do repositório remoto não está confirmada.
-- Nenhum commit ou push foi feito. A lista de caminhos não ignorados deve ser revisada antes de qualquer commit.
+- O commit inicial local `8b64aaa` contém 86 arquivos após apresentação da lista e auditoria. O clone está limpo. Nenhum push foi feito.
 
 ## Segurança e preservação
 
