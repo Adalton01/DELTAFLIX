@@ -1,0 +1,1766 @@
+{
+  "resolution": "1920x1080",
+  "deviceScaleFactor": 1,
+  "pageScaleFactor": 1,
+  "profileSelected": true,
+  "initialRows": [
+    {
+      "id": "continuar",
+      "title": "Continue assistindo ›",
+      "count": 0,
+      "width": 0,
+      "scroll": 0,
+      "initial": 0
+    },
+    {
+      "id": "lancamentos",
+      "title": "Lançamentos ›",
+      "count": 8,
+      "width": 1583,
+      "scroll": 1583,
+      "initial": 0
+    },
+    {
+      "id": "emalta",
+      "title": "Em alta ›",
+      "count": 10,
+      "width": 1583,
+      "scroll": 1878,
+      "initial": 0
+    },
+    {
+      "id": "populares",
+      "title": "Filmes populares ›",
+      "count": 9,
+      "width": 1583,
+      "scroll": 1691,
+      "initial": 0
+    },
+    {
+      "id": "series",
+      "title": "Séries ›",
+      "count": 6,
+      "width": 1583,
+      "scroll": 1583,
+      "initial": 0
+    },
+    {
+      "id": "recentes",
+      "title": "Adicionados recentemente ›",
+      "count": 10,
+      "width": 1583,
+      "scroll": 1878,
+      "initial": 0
+    },
+    {
+      "id": "acao",
+      "title": "Ação e aventura ›",
+      "count": 7,
+      "width": 1583,
+      "scroll": 1583,
+      "initial": 0
+    },
+    {
+      "id": "ficcao",
+      "title": "Ficção científica ›",
+      "count": 5,
+      "width": 1583,
+      "scroll": 1583,
+      "initial": 0
+    },
+    {
+      "id": "minhalista",
+      "title": "Minha lista ›",
+      "count": 0,
+      "width": 0,
+      "scroll": 0,
+      "initial": 0
+    }
+  ],
+  "action": {
+    "title": "Ação e aventura ›",
+    "count": 7,
+    "width": 1583,
+    "scroll": 1583,
+    "leftHidden": true,
+    "rightHidden": true
+  },
+  "overflowRows": [
+    {
+      "id": "emalta",
+      "title": "Em alta ›",
+      "count": 10,
+      "before": {
+        "scroll": 0,
+        "width": 1583,
+        "total": 1878,
+        "first": 165.046875,
+        "last": 2020.046875,
+        "firstTitle": "A Última Fronteira",
+        "arrowVisible": true
+      },
+      "middle": {
+        "scroll": 295,
+        "width": 1583,
+        "total": 1878,
+        "first": -129.953125,
+        "last": 1725.046875,
+        "focus": "Arquivo Boreal",
+        "leftVisible": true,
+        "rightVisible": false
+      },
+      "end": {
+        "scroll": 295,
+        "width": 1583,
+        "total": 1878,
+        "max": 295,
+        "lastLeft": 1553.046875,
+        "lastRight": 1725.046875,
+        "rowLeft": 161.046875,
+        "rowRight": 1743.953125,
+        "lastTitle": "Linha de Origem",
+        "focus": "Arquivo Boreal",
+        "rightVisible": false
+      },
+      "returnStart": {
+        "scroll": 0,
+        "firstTitle": "A Última Fronteira",
+        "firstFullyVisible": true,
+        "leftVisible": false,
+        "rightVisible": true,
+        "focus": "Pulso de Ferro"
+      },
+      "siblingScrollStart": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "siblingScrollAfterFirst": [
+        0,
+        295,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "otherRowsUnmoved": true,
+      "remoteStart": {
+        "index": 0,
+        "title": "A Última Fronteira",
+        "scroll": 0,
+        "width": 1583,
+        "wrapper": "poster-row-wrap has-more-right"
+      },
+      "remoteEnd": {
+        "scroll": 295,
+        "width": 1583,
+        "total": 1878,
+        "rowLeft": 161.046875,
+        "rowRight": 1743.953125,
+        "cardLeft": 1553.046875,
+        "cardRight": 1725.046875,
+        "wrapper": "poster-row-wrap has-more-left",
+        "lastFocused": true,
+        "lastFullyVisible": true,
+        "lastTitle": "Linha de Origem"
+      },
+      "remoteTrace": [
+        {
+          "index": 1,
+          "title": "Constelação Negra",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 524.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 352.046875,
+              "cardRight": 524.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 352.046875,
+              "cardRight": 524.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "Arquivo Boreal",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 711.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 539.046875,
+              "cardRight": 711.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 539.046875,
+              "cardRight": 711.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "Vigilante de Neon",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 898.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 726.046875,
+              "cardRight": 898.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 726.046875,
+              "cardRight": 898.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "Vertente Zero",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 1085.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 913.046875,
+              "cardRight": 1085.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 913.046875,
+              "cardRight": 1085.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "O Último Sinal",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 1272.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1100.046875,
+              "cardRight": 1272.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1100.046875,
+              "cardRight": 1272.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "Cidade Suspensa",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 1459.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1287.046875,
+              "cardRight": 1459.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1287.046875,
+              "cardRight": 1459.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "Pulso de Ferro",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 1646.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1474.046875,
+              "cardRight": 1646.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1474.046875,
+              "cardRight": 1646.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "Maré de Vidro",
+          "scroll": 157,
+          "width": 1583,
+          "cardRight": 1676.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-left has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1661.046875,
+              "cardRight": 1833.046875,
+              "delta": 157.09375,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 0,
+              "after": 157,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 1,
+              "scroll": 157,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1504.046875,
+              "cardRight": 1676.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-left has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 157,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1504.046875,
+              "cardRight": 1676.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-left has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "Linha de Origem",
+          "scroll": 295,
+          "width": 1583,
+          "cardRight": 1725.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-left",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 157,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1691.046875,
+              "cardRight": 1863.046875,
+              "delta": 187.09375,
+              "wrapper": "poster-row-wrap has-more-left has-more-right"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 157,
+              "after": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 1,
+              "scroll": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 1,
+              "before": 295,
+              "after": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 295,
+              "after": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left"
+            }
+          ]
+        }
+      ],
+      "detailOpen": {
+        "open": true,
+        "scroll": 0,
+        "cardRight": 0,
+        "rowRight": 0,
+        "fullyVisible": true
+      },
+      "returned": {
+        "rowScroll": 295,
+        "width": 1583,
+        "total": 1878,
+        "rowLeft": 161.046875,
+        "rowRight": 1743.953125,
+        "cardLeft": 1553.046875,
+        "cardRight": 1725.046875,
+        "wrapper": "poster-row-wrap has-more-left",
+        "marginLeft": "62px",
+        "focusRestored": true,
+        "lastFullyVisible": true,
+        "detailsHidden": true
+      },
+      "scrollPreservedAfterDetails": true,
+      "arrowsToEnd": 0,
+      "arrowsToStart": 1
+    },
+    {
+      "id": "populares",
+      "title": "Filmes populares ›",
+      "count": 9,
+      "before": {
+        "scroll": 0,
+        "width": 1583,
+        "total": 1691,
+        "first": 165.046875,
+        "last": 1833.046875,
+        "firstTitle": "A Última Fronteira",
+        "arrowVisible": true
+      },
+      "middle": {
+        "scroll": 108,
+        "width": 1583,
+        "total": 1691,
+        "first": 57.046875,
+        "last": 1725.046875,
+        "focus": "Vertente Zero",
+        "leftVisible": true,
+        "rightVisible": false
+      },
+      "end": {
+        "scroll": 108,
+        "width": 1583,
+        "total": 1691,
+        "max": 108,
+        "lastLeft": 1553.046875,
+        "lastRight": 1725.046875,
+        "rowLeft": 161.046875,
+        "rowRight": 1743.953125,
+        "lastTitle": "Trilha de Cinzas",
+        "focus": "Vertente Zero",
+        "rightVisible": false
+      },
+      "returnStart": {
+        "scroll": 0,
+        "firstTitle": "A Última Fronteira",
+        "firstFullyVisible": true,
+        "leftVisible": false,
+        "rightVisible": true,
+        "focus": "Rota do Eclipse"
+      },
+      "siblingScrollStart": [
+        0,
+        295,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "siblingScrollAfterFirst": [
+        0,
+        295,
+        108,
+        0,
+        0,
+        0,
+        0
+      ],
+      "otherRowsUnmoved": true,
+      "remoteStart": {
+        "index": 0,
+        "title": "A Última Fronteira",
+        "scroll": 0,
+        "width": 1583,
+        "wrapper": "poster-row-wrap has-more-right"
+      },
+      "remoteEnd": {
+        "scroll": 108,
+        "width": 1583,
+        "total": 1691,
+        "rowLeft": 161.046875,
+        "rowRight": 1743.953125,
+        "cardLeft": 1553.046875,
+        "cardRight": 1725.046875,
+        "wrapper": "poster-row-wrap has-more-left",
+        "lastFocused": true,
+        "lastFullyVisible": true,
+        "lastTitle": "Trilha de Cinzas"
+      },
+      "remoteTrace": [
+        {
+          "index": 1,
+          "title": "Vertente Zero",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 524.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 282,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1566.046875,
+              "cardRight": 1738.046875,
+              "delta": 62.09375,
+              "wrapper": "poster-row-wrap has-more-left has-more-right"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 282,
+              "after": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 1,
+              "scroll": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 1,
+              "before": 295,
+              "after": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 295,
+              "after": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 295,
+              "after": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 295,
+              "after": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 352.046875,
+              "cardRight": 524.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 352.046875,
+              "cardRight": 524.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "O Último Sinal",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 711.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 539.046875,
+              "cardRight": 711.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 539.046875,
+              "cardRight": 711.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "Cidade Suspensa",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 898.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 726.046875,
+              "cardRight": 898.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 726.046875,
+              "cardRight": 898.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "Pulso de Ferro",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 1085.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 913.046875,
+              "cardRight": 1085.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 913.046875,
+              "cardRight": 1085.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "Maré de Vidro",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 1272.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1100.046875,
+              "cardRight": 1272.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1100.046875,
+              "cardRight": 1272.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "Câmara Fria",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 1459.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1287.046875,
+              "cardRight": 1459.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1287.046875,
+              "cardRight": 1459.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "Rota do Eclipse",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 1646.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1474.046875,
+              "cardRight": 1646.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1474.046875,
+              "cardRight": 1646.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "Trilha de Cinzas",
+          "scroll": 108,
+          "width": 1583,
+          "cardRight": 1725.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-left",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1661.046875,
+              "cardRight": 1833.046875,
+              "delta": 157.09375,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 0,
+              "after": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 1,
+              "scroll": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 1,
+              "before": 108,
+              "after": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 108,
+              "after": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "wrapper": "poster-row-wrap has-more-left"
+            }
+          ]
+        }
+      ],
+      "detailOpen": {
+        "open": true,
+        "scroll": 0,
+        "cardRight": 0,
+        "rowRight": 0,
+        "fullyVisible": true
+      },
+      "returned": {
+        "rowScroll": 108,
+        "width": 1583,
+        "total": 1691,
+        "rowLeft": 161.046875,
+        "rowRight": 1743.953125,
+        "cardLeft": 1553.046875,
+        "cardRight": 1725.046875,
+        "wrapper": "poster-row-wrap has-more-left",
+        "marginLeft": "62px",
+        "focusRestored": true,
+        "lastFullyVisible": true,
+        "detailsHidden": true
+      },
+      "scrollPreservedAfterDetails": true,
+      "arrowsToEnd": 0,
+      "arrowsToStart": 1
+    },
+    {
+      "id": "recentes",
+      "title": "Adicionados recentemente ›",
+      "count": 10,
+      "before": {
+        "scroll": 0,
+        "width": 1583,
+        "total": 1878,
+        "first": 165.046875,
+        "last": 2020.046875,
+        "firstTitle": "Constelação Negra",
+        "arrowVisible": true
+      },
+      "middle": {
+        "scroll": 295,
+        "width": 1583,
+        "total": 1878,
+        "first": -129.953125,
+        "last": 1725.046875,
+        "focus": "O Último Sinal",
+        "leftVisible": true,
+        "rightVisible": false
+      },
+      "end": {
+        "scroll": 295,
+        "width": 1583,
+        "total": 1878,
+        "max": 295,
+        "lastLeft": 1553.046875,
+        "lastRight": 1725.046875,
+        "rowLeft": 161.046875,
+        "rowRight": 1743.953125,
+        "lastTitle": "Arquivo Boreal",
+        "focus": "O Último Sinal",
+        "rightVisible": false
+      },
+      "returnStart": {
+        "scroll": 0,
+        "firstTitle": "Constelação Negra",
+        "firstFullyVisible": true,
+        "leftVisible": false,
+        "rightVisible": true,
+        "focus": "A Última Fronteira"
+      },
+      "siblingScrollStart": [
+        0,
+        282,
+        108,
+        0,
+        0,
+        0,
+        0
+      ],
+      "siblingScrollAfterFirst": [
+        0,
+        282,
+        108,
+        0,
+        295,
+        0,
+        0
+      ],
+      "otherRowsUnmoved": true,
+      "remoteStart": {
+        "index": 0,
+        "title": "Constelação Negra",
+        "scroll": 0,
+        "width": 1583,
+        "wrapper": "poster-row-wrap has-more-right"
+      },
+      "remoteEnd": {
+        "scroll": 295,
+        "width": 1583,
+        "total": 1878,
+        "rowLeft": 161.046875,
+        "rowRight": 1743.953125,
+        "cardLeft": 1553.046875,
+        "cardRight": 1725.046875,
+        "wrapper": "poster-row-wrap has-more-left",
+        "lastFocused": true,
+        "lastFullyVisible": true,
+        "lastTitle": "Arquivo Boreal"
+      },
+      "remoteTrace": [
+        {
+          "index": 1,
+          "title": "Rota do Eclipse",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 524.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 95,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1566.046875,
+              "cardRight": 1738.046875,
+              "delta": 62.09375,
+              "wrapper": "poster-row-wrap has-more-left has-more-right"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 95,
+              "after": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 1,
+              "scroll": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 1,
+              "before": 108,
+              "after": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 108,
+              "after": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 108,
+              "after": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 108,
+              "after": 108,
+              "clientWidth": 1583,
+              "scrollWidth": 1691,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 352.046875,
+              "cardRight": 524.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 352.046875,
+              "cardRight": 524.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "title": "O Último Sinal",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 711.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 539.046875,
+              "cardRight": 711.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 539.046875,
+              "cardRight": 711.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "title": "Cidade Suspensa",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 898.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 726.046875,
+              "cardRight": 898.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 726.046875,
+              "cardRight": 898.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "title": "Pulso de Ferro",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 1085.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 913.046875,
+              "cardRight": 1085.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 913.046875,
+              "cardRight": 1085.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "title": "Maré de Vidro",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 1272.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1100.046875,
+              "cardRight": 1272.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1100.046875,
+              "cardRight": 1272.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "title": "Vigilante de Neon",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 1459.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1287.046875,
+              "cardRight": 1459.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1287.046875,
+              "cardRight": 1459.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "title": "A Última Fronteira",
+          "scroll": 0,
+          "width": 1583,
+          "cardRight": 1646.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1474.046875,
+              "cardRight": 1646.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1474.046875,
+              "cardRight": 1646.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "title": "Jardim Lunar",
+          "scroll": 157,
+          "width": 1583,
+          "cardRight": 1676.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-left has-more-right",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 0,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1661.046875,
+              "cardRight": 1833.046875,
+              "delta": 157.09375,
+              "wrapper": "poster-row-wrap has-more-right"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 0,
+              "after": 157,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 1,
+              "scroll": 157,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1504.046875,
+              "cardRight": 1676.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-left has-more-right"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 157,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1504.046875,
+              "cardRight": 1676.046875,
+              "delta": 0,
+              "wrapper": "poster-row-wrap has-more-left has-more-right"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "title": "Arquivo Boreal",
+          "scroll": 295,
+          "width": 1583,
+          "cardRight": 1725.046875,
+          "rowRight": 1743.953125,
+          "wrapper": "poster-row-wrap has-more-left",
+          "trace": [
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 157,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1691.046875,
+              "cardRight": 1863.046875,
+              "delta": 187.09375,
+              "wrapper": "poster-row-wrap has-more-left has-more-right"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 157,
+              "after": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 1,
+              "scroll": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 1,
+              "before": 295,
+              "after": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "measure",
+              "attempt": 0,
+              "scroll": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "rowLeft": 221.046875,
+              "rowRight": 1683.953125,
+              "cardLeft": 1553.046875,
+              "cardRight": 1725.046875,
+              "delta": 49.09375,
+              "wrapper": "poster-row-wrap has-more-left"
+            },
+            {
+              "phase": "apply",
+              "attempt": 0,
+              "before": 295,
+              "after": 295,
+              "clientWidth": 1583,
+              "scrollWidth": 1878,
+              "wrapper": "poster-row-wrap has-more-left"
+            }
+          ]
+        }
+      ],
+      "detailOpen": {
+        "open": true,
+        "scroll": 0,
+        "cardRight": 0,
+        "rowRight": 0,
+        "fullyVisible": true
+      },
+      "returned": {
+        "rowScroll": 295,
+        "width": 1583,
+        "total": 1878,
+        "rowLeft": 161.046875,
+        "rowRight": 1743.953125,
+        "cardLeft": 1553.046875,
+        "cardRight": 1725.046875,
+        "wrapper": "poster-row-wrap has-more-left",
+        "marginLeft": "62px",
+        "focusRestored": true,
+        "lastFullyVisible": true,
+        "detailsHidden": true
+      },
+      "scrollPreservedAfterDetails": true,
+      "arrowsToEnd": 0,
+      "arrowsToStart": 1
+    }
+  ]
+}

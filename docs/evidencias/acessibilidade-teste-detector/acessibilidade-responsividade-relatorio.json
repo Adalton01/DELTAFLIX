@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-19T19:36:14.432Z",
+  "base": "http://127.0.0.1:8088",
+  "observacaoEscala": "zoom125/zoom085 usa Emulation.setPageScaleFactor; é escala visual CDP, não substitui o zoom nativo do navegador.",
+  "combinacoes": [
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 0,
+      "totalSobreposicoes": 0
+    }
+  ],
+  "erros": [],
+  "finishedAt": "2026-12-19T19:36:36.706Z"
+}

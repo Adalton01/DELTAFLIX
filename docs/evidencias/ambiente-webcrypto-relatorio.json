@@ -1,0 +1,17 @@
+{
+  "fileProtocol": {
+    "hasSubtle": true,
+    "hasKm": false,
+    "isSecureContext": true,
+    "protocol": "file:",
+    "pbkdf2Works": true
+  },
+  "httpProtocol": {
+    "hasSubtle": true,
+    "hasKm": false,
+    "isSecureContext": true,
+    "protocol": "http:",
+    "pbkdf2Works": true
+  },
+  "generatedAt": "2026-12-18T04:06:50.431Z"
+}

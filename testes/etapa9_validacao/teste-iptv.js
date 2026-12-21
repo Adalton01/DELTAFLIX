@@ -219,6 +219,79 @@ assert.strictEqual(
   Object.prototype.hasOwnProperty.call(armazenamento, "deltaflix.iptv.catalog.v1"),
   false,
 );
+
+var vodModule = criarModulo();
+var vodIPTV = vodModule.window.DeltaflixIPTV;
+var vodResult = vodIPTV.organizarXtream(
+  [{ category_id: "live1", category_name: "Notícias" }],
+  [{ stream_id: 7, name: "Canal fixture", category_id: "live1", container_extension: "m3u8" }],
+  "https://iptv.example:8080",
+  { nome: "Conta fixture", usuario: "fixture-user", senha: "fixture-secret" },
+  {
+    categoriasFilmes: [{ category_id: "f1", category_name: "Ação" }],
+    filmes: [{ stream_id: 101, name: "Filme fixture", category_id: "f1", container_extension: "mp4", added: "1760000000", stream_icon: "https://images.example/movie.jpg", info: { plot: "Sinopse fornecida pela fonte", genre: "Action", releaseDate: "2024-08-12", rating: "7.1" } }],
+    categoriasSeries: [{ category_id: "s1", category_name: "Drama" }],
+    series: [{ series_id: 202, name: "Série fixture", category_id: "s1", cover: "https://images.example/series.jpg", genre: "Drama", releaseDate: "2023-01-01" }],
+  },
+);
+assert.strictEqual(vodResult.filmes.length, 1);
+assert.strictEqual(vodResult.filmes[0].genero, "Action");
+assert.strictEqual(vodResult.filmes[0].ano, "2024");
+assert.strictEqual(vodResult.filmes[0].nota, "7.1");
+assert.strictEqual(vodResult.filmes[0].classificacao, "");
+assert.strictEqual(vodResult.filmes[0].url.indexOf("fixture-secret") >= 0, true);
+assert.strictEqual(vodResult.series[0].id, "202");
+assert.strictEqual(vodResult.series[0].genero, "Drama");
+assert.strictEqual(vodResult.series[0].episodios, undefined);
+assert.strictEqual(vodIPTV.salvarCatalogoLocal(vodResult), true);
+var cacheVod = armazenamento["deltaflix.iptv.catalog.v1"];
+assert.strictEqual(cacheVod.indexOf("fixture-secret"), -1);
+assert.strictEqual(cacheVod.indexOf("iptv.example:8080/movie"), -1);
+var vodRestored = criarModulo();
+assert.strictEqual(vodRestored.window.DeltaflixIPTV.restaurarCatalogo(), true);
+assert.strictEqual(vodRestored.window.DeltaflixIPTV.resultadoAtual().filmes.length, 1);
+assert.strictEqual(vodRestored.window.DeltaflixIPTV.resultadoAtual().series.length, 1);
+assert.strictEqual(vodRestored.window.DeltaflixIPTV.resultadoAtual().filmes[0].url, undefined);
+assert.strictEqual(vodRestored.window.DeltaflixIPTV.resultadoAtual().filmes[0].poster, "https://images.example/movie.jpg");
+var perfilEmTeste = { preferencias: {} };
+var perfilAtivoEmTeste = { id: "perfil-a" };
+vodRestored.window.DeltaflixPerfis = {
+  perfilAtivo: function () { return perfilAtivoEmTeste; },
+  dadosPerfilAtivo: function () { return perfilEmTeste; },
+  salvar: function () {},
+};
+var botaoFavVod = {
+  hasAttribute: function (nome) { return nome === "data-vod-favorito"; },
+  getAttribute: function () { return "101"; },
+};
+vodRestored.listeners.click({ target: botaoFavVod });
+assert.strictEqual(JSON.stringify(perfilEmTeste.preferencias.iptvFavoritos), '["filme:101"]');
+var favoritosPerfilA = perfilEmTeste.preferencias.iptvFavoritos.slice(0);
+perfilEmTeste = { preferencias: {} };
+perfilAtivoEmTeste = { id: "perfil-b" };
+vodRestored.listeners.click({ target: botaoFavVod });
+assert.strictEqual(JSON.stringify(perfilEmTeste.preferencias.iptvFavoritos), '["filme:101"]');
+assert.strictEqual(JSON.stringify(favoritosPerfilA), '["filme:101"]');
+
+var filmeEmTeste = vodRestored.window.DeltaflixIPTV.resultadoAtual().filmes[0];
+filmeEmTeste.url = "https://media.example/movie.mp4";
+var bloquearFilme = false;
+var playerIniciado = false;
+vodRestored.window.DeltaflixParental = {
+  isBlocked: function (item) { return bloquearFilme && String(item && item.id) === "101"; },
+  filter: function (items) { return items.filter(function (item) { return !this.isBlocked(item); }, this); },
+};
+vodRestored.window.DeltaflixPlayer = { iniciar: function () { playerIniciado = true; } };
+var botaoDetalheVod = { hasAttribute: function (nome) { return nome === "data-vod-item"; }, getAttribute: function () { return "101"; } };
+var botaoReproduzirVod = { hasAttribute: function (nome) { return nome === "data-vod-play"; }, getAttribute: function () { return "101"; } };
+vodRestored.listeners.click({ target: botaoDetalheVod });
+bloquearFilme = true;
+vodRestored.listeners.click({ target: botaoReproduzirVod });
+assert.strictEqual(playerIniciado, false, "a stale direct movie-play action cannot bypass parental restrictions");
+assert(vodRestored.element("iptv-status").textContent.indexOf("oculto pelas proteções") >= 0);
+vodRestored.listeners.click({ target: botaoDetalheVod });
+assert.strictEqual(playerIniciado, false, "a direct detail action for a blocked IPTV title does not open it");
+assert.strictEqual(JSON.stringify(perfilEmTeste.preferencias.iptvFavoritos), '["filme:101"]', "a blocked IPTV title cannot be favorited through a stale action");
 console.log(
-  "PASS: KeyManager save/reload; safe catalog cache and restore; disconnect preservation; confirmed removal; validation and simulated network failure.",
+  "PASS: KeyManager; IPTV cache; confirmed removal; simulated network failure; Xtream live/VOD/series mapping; metadata and credential-free offline catalog restore.",
 );

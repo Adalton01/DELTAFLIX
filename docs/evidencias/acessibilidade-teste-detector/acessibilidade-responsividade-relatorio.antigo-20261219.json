@@ -1,0 +1,2605 @@
+{
+  "generatedAt": "2026-12-19T00:53:35.169Z",
+  "base": "http://127.0.0.1:8088",
+  "observacaoEscala": "zoom125/zoom085 usa Emulation.setPageScaleFactor; é escala visual CDP, não substitui o zoom nativo do navegador.",
+  "combinacoes": [
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-frontier",
+          "parent": "div",
+          "text": "A ÚLTIMA\nFRONTEIRA\nL · 2026\nA Última Fronteira\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "A Última Fronteira",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-vertente",
+          "parent": "div",
+          "text": "VERTENTE\nZERO\n14 · 2025\nVertente Zero\nAção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vertente Zero",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-.ignal",
+          "parent": "div",
+          "text": "O ÚLTIMO\nSINAL\n14 · 2026\nO Último Sinal\nSu pen e · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "O Último Sinal",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-city",
+          "parent": "div",
+          "text": "CIDADE\nSUSPENSA\n12 · 2026\nCidade Su pen a\nFicção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Cidade Su pen a",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-garden",
+          "parent": "div",
+          "text": "LINHA DE\nORIGEM\n14 · 2025\nLinha de Origem\nDrama · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Linha de Origem",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-camara",
+          "parent": "div",
+          "text": "CÂMARA\nFRIA\n16 · 2025\nCâmara Fria\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Câmara Fria",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-eclip.e",
+          "parent": "div",
+          "text": "ROTA DO\nECLIPSE\n12 · 2026\nRota do Eclip e\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Rota do Eclip e",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-cinza.",
+          "parent": "div",
+          "text": "TRILHA DE\nCINZAS\n12 · 2025\nTrilha de Cinza \nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Trilha de Cinza ",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-orbit",
+          "parent": "div",
+          "text": "JARDIM\nLUNAR\nL · 2025\nJardim Lunar\nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Jardim Lunar",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-aurora",
+          "parent": "div",
+          "text": "ESTAÇÃO\nAURORA\nL · 2025\nE tação Aurora\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "E tação Aurora",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-frontier",
+          "parent": "div",
+          "text": "A ÚLTIMA\nFRONTEIRA\nL · 2026\nA Última Fronteira\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "A Última Fronteira",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-orbit",
+          "parent": "div",
+          "text": "JARDIM\nLUNAR\nL · 2025\nJardim Lunar\nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Jardim Lunar",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-north",
+          "parent": "div",
+          "text": "ARQUIVO\nBOREAL\n14 · 2025\nArquivo Boreal\nMi tério · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Arquivo Boreal",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-cinza.",
+          "parent": "div",
+          "text": "TRILHA DE\nCINZAS\n12 · 2025\nTrilha de Cinza \nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Trilha de Cinza ",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-aurora",
+          "parent": "div",
+          "text": "ESTAÇÃO\nAURORA\nL · 2025\nE tação Aurora\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "E tação Aurora",
+          "outsideX": true,
+          "outsideY": false
+        }
+      ],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 54,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-frontier",
+          "parent": "div",
+          "text": "A ÚLTIMA\nFRONTEIRA\nL · 2026\nA Última Fronteira\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "A Última Fronteira",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-vertente",
+          "parent": "div",
+          "text": "VERTENTE\nZERO\n14 · 2025\nVertente Zero\nAção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vertente Zero",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-.ignal",
+          "parent": "div",
+          "text": "O ÚLTIMO\nSINAL\n14 · 2026\nO Último Sinal\nSu pen e · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "O Último Sinal",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-city",
+          "parent": "div",
+          "text": "CIDADE\nSUSPENSA\n12 · 2026\nCidade Su pen a\nFicção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Cidade Su pen a",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-garden",
+          "parent": "div",
+          "text": "LINHA DE\nORIGEM\n14 · 2025\nLinha de Origem\nDrama · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Linha de Origem",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-camara",
+          "parent": "div",
+          "text": "CÂMARA\nFRIA\n16 · 2025\nCâmara Fria\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Câmara Fria",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-eclip.e",
+          "parent": "div",
+          "text": "ROTA DO\nECLIPSE\n12 · 2026\nRota do Eclip e\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Rota do Eclip e",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-cinza.",
+          "parent": "div",
+          "text": "TRILHA DE\nCINZAS\n12 · 2025\nTrilha de Cinza \nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Trilha de Cinza ",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-orbit",
+          "parent": "div",
+          "text": "JARDIM\nLUNAR\nL · 2025\nJardim Lunar\nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Jardim Lunar",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-aurora",
+          "parent": "div",
+          "text": "ESTAÇÃO\nAURORA\nL · 2025\nE tação Aurora\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "E tação Aurora",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-frontier",
+          "parent": "div",
+          "text": "A ÚLTIMA\nFRONTEIRA\nL · 2026\nA Última Fronteira\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "A Última Fronteira",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-orbit",
+          "parent": "div",
+          "text": "JARDIM\nLUNAR\nL · 2025\nJardim Lunar\nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Jardim Lunar",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-north",
+          "parent": "div",
+          "text": "ARQUIVO\nBOREAL\n14 · 2025\nArquivo Boreal\nMi tério · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Arquivo Boreal",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-cinza.",
+          "parent": "div",
+          "text": "TRILHA DE\nCINZAS\n12 · 2025\nTrilha de Cinza \nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Trilha de Cinza ",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-aurora",
+          "parent": "div",
+          "text": "ESTAÇÃO\nAURORA\nL · 2025\nE tação Aurora\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "E tação Aurora",
+          "outsideX": true,
+          "outsideY": false
+        }
+      ],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 54,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-frontier",
+          "parent": "div",
+          "text": "A ÚLTIMA\nFRONTEIRA\nL · 2026\nA Última Fronteira\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "A Última Fronteira",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-vertente",
+          "parent": "div",
+          "text": "VERTENTE\nZERO\n14 · 2025\nVertente Zero\nAção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vertente Zero",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-.ignal",
+          "parent": "div",
+          "text": "O ÚLTIMO\nSINAL\n14 · 2026\nO Último Sinal\nSu pen e · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "O Último Sinal",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-city",
+          "parent": "div",
+          "text": "CIDADE\nSUSPENSA\n12 · 2026\nCidade Su pen a\nFicção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Cidade Su pen a",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-garden",
+          "parent": "div",
+          "text": "LINHA DE\nORIGEM\n14 · 2025\nLinha de Origem\nDrama · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Linha de Origem",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-camara",
+          "parent": "div",
+          "text": "CÂMARA\nFRIA\n16 · 2025\nCâmara Fria\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Câmara Fria",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-eclip.e",
+          "parent": "div",
+          "text": "ROTA DO\nECLIPSE\n12 · 2026\nRota do Eclip e\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Rota do Eclip e",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-cinza.",
+          "parent": "div",
+          "text": "TRILHA DE\nCINZAS\n12 · 2025\nTrilha de Cinza \nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Trilha de Cinza ",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-orbit",
+          "parent": "div",
+          "text": "JARDIM\nLUNAR\nL · 2025\nJardim Lunar\nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Jardim Lunar",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-aurora",
+          "parent": "div",
+          "text": "ESTAÇÃO\nAURORA\nL · 2025\nE tação Aurora\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "E tação Aurora",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-frontier",
+          "parent": "div",
+          "text": "A ÚLTIMA\nFRONTEIRA\nL · 2026\nA Última Fronteira\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "A Última Fronteira",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-orbit",
+          "parent": "div",
+          "text": "JARDIM\nLUNAR\nL · 2025\nJardim Lunar\nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Jardim Lunar",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-north",
+          "parent": "div",
+          "text": "ARQUIVO\nBOREAL\n14 · 2025\nArquivo Boreal\nMi tério · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Arquivo Boreal",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-cinza.",
+          "parent": "div",
+          "text": "TRILHA DE\nCINZAS\n12 · 2025\nTrilha de Cinza \nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Trilha de Cinza ",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-aurora",
+          "parent": "div",
+          "text": "ESTAÇÃO\nAURORA\nL · 2025\nE tação Aurora\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "E tação Aurora",
+          "outsideX": true,
+          "outsideY": false
+        }
+      ],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 54,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-frontier",
+          "parent": "div",
+          "text": "A ÚLTIMA\nFRONTEIRA\nL · 2026\nA Última Fronteira\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "A Última Fronteira",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-vertente",
+          "parent": "div",
+          "text": "VERTENTE\nZERO\n14 · 2025\nVertente Zero\nAção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vertente Zero",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-.ignal",
+          "parent": "div",
+          "text": "O ÚLTIMO\nSINAL\n14 · 2026\nO Último Sinal\nSu pen e · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "O Último Sinal",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-city",
+          "parent": "div",
+          "text": "CIDADE\nSUSPENSA\n12 · 2026\nCidade Su pen a\nFicção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Cidade Su pen a",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-garden",
+          "parent": "div",
+          "text": "LINHA DE\nORIGEM\n14 · 2025\nLinha de Origem\nDrama · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Linha de Origem",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-camara",
+          "parent": "div",
+          "text": "CÂMARA\nFRIA\n16 · 2025\nCâmara Fria\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Câmara Fria",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-eclip.e",
+          "parent": "div",
+          "text": "ROTA DO\nECLIPSE\n12 · 2026\nRota do Eclip e\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Rota do Eclip e",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-cinza.",
+          "parent": "div",
+          "text": "TRILHA DE\nCINZAS\n12 · 2025\nTrilha de Cinza \nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Trilha de Cinza ",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-orbit",
+          "parent": "div",
+          "text": "JARDIM\nLUNAR\nL · 2025\nJardim Lunar\nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Jardim Lunar",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-aurora",
+          "parent": "div",
+          "text": "ESTAÇÃO\nAURORA\nL · 2025\nE tação Aurora\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "E tação Aurora",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-frontier",
+          "parent": "div",
+          "text": "A ÚLTIMA\nFRONTEIRA\nL · 2026\nA Última Fronteira\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "A Última Fronteira",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-orbit",
+          "parent": "div",
+          "text": "JARDIM\nLUNAR\nL · 2025\nJardim Lunar\nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Jardim Lunar",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-north",
+          "parent": "div",
+          "text": "ARQUIVO\nBOREAL\n14 · 2025\nArquivo Boreal\nMi tério · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Arquivo Boreal",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-cinza.",
+          "parent": "div",
+          "text": "TRILHA DE\nCINZAS\n12 · 2025\nTrilha de Cinza \nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Trilha de Cinza ",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-aurora",
+          "parent": "div",
+          "text": "ESTAÇÃO\nAURORA\nL · 2025\nE tação Aurora\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "E tação Aurora",
+          "outsideX": true,
+          "outsideY": false
+        }
+      ],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 54,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-frontier",
+          "parent": "div",
+          "text": "A ÚLTIMA\nFRONTEIRA\nL · 2026\nA Última Fronteira\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "A Última Fronteira",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-vertente",
+          "parent": "div",
+          "text": "VERTENTE\nZERO\n14 · 2025\nVertente Zero\nAção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vertente Zero",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-.ignal",
+          "parent": "div",
+          "text": "O ÚLTIMO\nSINAL\n14 · 2026\nO Último Sinal\nSu pen e · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "O Último Sinal",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-city",
+          "parent": "div",
+          "text": "CIDADE\nSUSPENSA\n12 · 2026\nCidade Su pen a\nFicção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Cidade Su pen a",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-garden",
+          "parent": "div",
+          "text": "LINHA DE\nORIGEM\n14 · 2025\nLinha de Origem\nDrama · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Linha de Origem",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-camara",
+          "parent": "div",
+          "text": "CÂMARA\nFRIA\n16 · 2025\nCâmara Fria\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Câmara Fria",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-eclip.e",
+          "parent": "div",
+          "text": "ROTA DO\nECLIPSE\n12 · 2026\nRota do Eclip e\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Rota do Eclip e",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-cinza.",
+          "parent": "div",
+          "text": "TRILHA DE\nCINZAS\n12 · 2025\nTrilha de Cinza \nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Trilha de Cinza ",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-orbit",
+          "parent": "div",
+          "text": "JARDIM\nLUNAR\nL · 2025\nJardim Lunar\nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Jardim Lunar",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-aurora",
+          "parent": "div",
+          "text": "ESTAÇÃO\nAURORA\nL · 2025\nE tação Aurora\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "E tação Aurora",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-frontier",
+          "parent": "div",
+          "text": "A ÚLTIMA\nFRONTEIRA\nL · 2026\nA Última Fronteira\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "A Última Fronteira",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-orbit",
+          "parent": "div",
+          "text": "JARDIM\nLUNAR\nL · 2025\nJardim Lunar\nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Jardim Lunar",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-north",
+          "parent": "div",
+          "text": "ARQUIVO\nBOREAL\n14 · 2025\nArquivo Boreal\nMi tério · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Arquivo Boreal",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-cinza.",
+          "parent": "div",
+          "text": "TRILHA DE\nCINZAS\n12 · 2025\nTrilha de Cinza \nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Trilha de Cinza ",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-aurora",
+          "parent": "div",
+          "text": "ESTAÇÃO\nAURORA\nL · 2025\nE tação Aurora\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "E tação Aurora",
+          "outsideX": true,
+          "outsideY": false
+        }
+      ],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 54,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-frontier",
+          "parent": "div",
+          "text": "A ÚLTIMA\nFRONTEIRA\nL · 2026\nA Última Fronteira\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "A Última Fronteira",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-vertente",
+          "parent": "div",
+          "text": "VERTENTE\nZERO\n14 · 2025\nVertente Zero\nAção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vertente Zero",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-.ignal",
+          "parent": "div",
+          "text": "O ÚLTIMO\nSINAL\n14 · 2026\nO Último Sinal\nSu pen e · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "O Último Sinal",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-city",
+          "parent": "div",
+          "text": "CIDADE\nSUSPENSA\n12 · 2026\nCidade Su pen a\nFicção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Cidade Su pen a",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-garden",
+          "parent": "div",
+          "text": "LINHA DE\nORIGEM\n14 · 2025\nLinha de Origem\nDrama · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Linha de Origem",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-camara",
+          "parent": "div",
+          "text": "CÂMARA\nFRIA\n16 · 2025\nCâmara Fria\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Câmara Fria",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-eclip.e",
+          "parent": "div",
+          "text": "ROTA DO\nECLIPSE\n12 · 2026\nRota do Eclip e\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Rota do Eclip e",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-cinza.",
+          "parent": "div",
+          "text": "TRILHA DE\nCINZAS\n12 · 2025\nTrilha de Cinza \nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Trilha de Cinza ",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-orbit",
+          "parent": "div",
+          "text": "JARDIM\nLUNAR\nL · 2025\nJardim Lunar\nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Jardim Lunar",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-aurora",
+          "parent": "div",
+          "text": "ESTAÇÃO\nAURORA\nL · 2025\nE tação Aurora\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "E tação Aurora",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-tide",
+          "parent": "div",
+          "text": "MARÉ DE\nVIDRO\n12 · 2026\nMaré de Vidro\nDrama · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Maré de Vidro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-frontier",
+          "parent": "div",
+          "text": "A ÚLTIMA\nFRONTEIRA\nL · 2026\nA Última Fronteira\nAventura · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "A Última Fronteira",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-orbit",
+          "parent": "div",
+          "text": "JARDIM\nLUNAR\nL · 2025\nJardim Lunar\nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Jardim Lunar",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-north",
+          "parent": "div",
+          "text": "ARQUIVO\nBOREAL\n14 · 2025\nArquivo Boreal\nMi tério · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Arquivo Boreal",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-pul.o",
+          "parent": "div",
+          "text": "PULSO DE\nFERRO\n16 · 2026\nPul o de Ferro\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Pul o de Ferro",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-neon",
+          "parent": "div",
+          "text": "VIGILANTE DE\nNEON\n16 · 2026\nVigilante de Neon\nAção · 2026",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Vigilante de Neon",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-cinza.",
+          "parent": "div",
+          "text": "TRILHA DE\nCINZAS\n12 · 2025\nTrilha de Cinza \nAventura · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "Trilha de Cinza ",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "button.po.ter-card focu.able po.ter-aurora",
+          "parent": "div",
+          "text": "ESTAÇÃO\nAURORA\nL · 2025\nE tação Aurora\nFicção · 2025",
+          "outsideX": true,
+          "outsideY": false
+        },
+        {
+          "element": "span.po.ter-title",
+          "parent": "div",
+          "text": "E tação Aurora",
+          "outsideX": true,
+          "outsideY": false
+        }
+      ],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 54,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 0,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 0,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 0,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 0,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 0,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 0,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 0,
+      "totalSobreposicoes": 0
+    },
+    {
+      "tela": "inicio",
+      "nivel": "maximo",
+      "configuracao": "1024x768",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "documento": {
+        "scrollWidth": 1009,
+        "clientWidth": 1009,
+        "scrollHeight": 3362,
+        "clientHeight": 768
+      },
+      "overflowHorizontal": false,
+      "elementosVisiveis": 152,
+      "textosComOverflow": [],
+      "elementosForaDeContainer": [],
+      "sobreposicoesDeTexto": [],
+      "totalOverflow": 0,
+      "totalForaDeContainer": 0,
+      "totalSobreposicoes": 0
+    }
+  ],
+  "erros": [],
+  "finishedAt": "2026-12-19T19:34:12.112Z"
+}

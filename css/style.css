@@ -55,12 +55,14 @@ button {
     height: 100px;
     align-items: center;
     padding: 0 5.2%;
+    gap: 12px;
     background: linear-gradient(180deg, rgba(7, 8, 11, 0.9), rgba(7, 8, 11, 0));
 }
 
 .brand {
     display: inline-flex;
     align-items: center;
+    flex: 0 0 auto;
     color: #fff;
     text-decoration: none;
 }
@@ -95,7 +97,7 @@ button {
 }
 
 .brand-name {
-    font-size: 24px;
+    font-size: calc(24px + var(--df-font-adjustment, 0px));
     font-weight: 800;
     letter-spacing: 3px;
 }
@@ -107,7 +109,10 @@ button {
 .main-nav {
     display: flex;
     align-items: center;
-    margin-left: 62px;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    min-width: 0;
+    margin-left: 20px;
 }
 
 .nav-link {
@@ -117,8 +122,9 @@ button {
     background: transparent;
     color: #b6b5b8;
     cursor: pointer;
-    font-size: 15px;
+    font-size: calc(15px + var(--df-font-adjustment, 0px));
     letter-spacing: 0.2px;
+    white-space: nowrap;
 }
 
 .nav-link.is-current,
@@ -139,9 +145,20 @@ button {
 .profile-chip {
     display: flex;
     align-items: center;
-    margin-left: auto;
+    flex: 0 0 auto;
+    max-width: 230px;
+    min-width: 116px;
+    margin-left: 0;
     color: #d3d2d3;
-    font-size: 13px;
+    font-size: calc(13px + var(--df-font-adjustment, 0px));
+}
+
+.profile-label {
+    display: block;
+    max-width: 165px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .profile-avatar {
@@ -192,6 +209,97 @@ button {
     height: 100%;
     overflow: hidden;
     background: radial-gradient(ellipse at 68% 47%, rgba(229, 9, 20, 0.22), transparent 34%), linear-gradient(118deg, #10131c 0%, #1a2b4a 40%, #1f4fa0 72%, #2a6fe0 100%);
+}
+
+/* Destaque hero com cartaz real da lista IPTV: acima das camadas
+ * decorativas (lua/orbitas), abaixo do degradê de leitura. */
+.hero-art-img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+}
+
+/* Cartaz real no backdrop da tela de detalhes. */
+.det-backdrop-img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+}
+
+/* Menu do player: overlay temporário (some após 5s sem interação). */
+.player-menu {
+    position: absolute;
+    right: 48px;
+    bottom: 48px;
+    z-index: 6;
+    width: 420px;
+    padding: 22px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    background: rgba(9, 10, 13, 0.94);
+}
+
+.player-menu-titulo {
+    margin: 0 0 4px;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.player-menu-meta {
+    margin: 0 0 14px;
+    color: #b6b5b8;
+    font-size: 14px;
+}
+
+.player-menu-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Painel de diagnóstico do controle remoto (versão de teste). */
+#diag-painel {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 9999;
+    max-width: 560px;
+    padding: 10px 12px;
+    border: 2px solid #E50914;
+    border-radius: 6px;
+    background: rgba(9, 10, 13, 0.94);
+    color: #35c759;
+    font-family: Consolas, monospace;
+    font-size: 15px;
+    line-height: 1.5;
+    white-space: pre;
+    pointer-events: none;
+}
+
+/* Progresso de episódios: concluído (verde) e ponto de retomada. */
+.iptv-episode-concluido {
+    color: #35c759;
+    font-weight: 700;
+}
+
+.iptv-episode-retomada,
+.iptv-retomada-info {
+    color: #ffca45;
+    font-weight: 700;
 }
 
 .hero-art:before,
@@ -293,7 +401,7 @@ button {
     right: 7%;
     bottom: 18%;
     color: rgba(255, 205, 200, 0.6);
-    font-size: 10px;
+    font-size: calc(10px + var(--df-font-adjustment, 0px));
     letter-spacing: 3px;
 }
 
@@ -306,7 +414,7 @@ button {
 .hero-copy {
     position: absolute;
     z-index: 3;
-    top: 26%;
+    top: calc(26% + var(--df-hero-offset, 0px));
     left: 8%;
     width: 43%;
     max-width: 610px;
@@ -317,7 +425,7 @@ button {
 .section-kicker {
     margin: 0;
     color: #a8b0bd;
-    font-size: 11px;
+    font-size: calc(11px + var(--df-font-adjustment, 0px));
     font-weight: 700;
     letter-spacing: 2.4px;
 }
@@ -335,7 +443,7 @@ button {
 .content-type {
     margin-top: 37px;
     color: #ff6b61;
-    font-size: 10px;
+    font-size: calc(10px + var(--df-font-adjustment, 0px));
 }
 
 .content-type span {
@@ -346,17 +454,17 @@ button {
 .hero h1 {
     margin: 13px 0 15px;
     color: #fff;
-    font-size: 58px;
+    font-size: calc(58px + var(--df-font-adjustment, 0px));
     font-weight: 700;
     letter-spacing: -2px;
-    line-height: 1.02;
+    line-height: 1.12;
 }
 
 .hero-description {
     max-width: 430px;
     margin: 0;
     color: #d0ccca;
-    font-size: 15px;
+    font-size: calc(15px + var(--df-font-adjustment, 0px));
     line-height: 1.65;
 }
 
@@ -365,7 +473,7 @@ button {
     align-items: center;
     margin-top: 18px;
     color: #d0ccca;
-    font-size: 12px;
+    font-size: calc(12px + var(--df-font-adjustment, 0px));
 }
 
 .meta-rating {
@@ -378,7 +486,7 @@ button {
     border: 1px solid #989393;
     border-radius: 3px;
     color: #f1f4f8;
-    font-size: 10px;
+    font-size: calc(10px + var(--df-font-adjustment, 0px));
     font-weight: 700;
 }
 
@@ -402,7 +510,7 @@ button {
     border: 1px solid transparent;
     border-radius: 3px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: calc(13px + var(--df-font-adjustment, 0px));
     font-weight: 700;
 }
 
@@ -434,7 +542,7 @@ button {
 
 .plus-icon {
     margin: -2px 9px 0 0;
-    font-size: 22px;
+    font-size: calc(22px + var(--df-font-adjustment, 0px));
     font-weight: 400;
 }
 
@@ -446,13 +554,13 @@ button {
     display: flex;
     align-items: center;
     color: rgba(255, 255, 255, 0.72);
-    font-size: 10px;
+    font-size: calc(10px + var(--df-font-adjustment, 0px));
     letter-spacing: 1px;
 }
 
 .hero-index span:first-child {
     color: #fff;
-    font-size: 14px;
+    font-size: calc(14px + var(--df-font-adjustment, 0px));
 }
 
 .hero-index i {
@@ -490,14 +598,14 @@ button {
 .section-kicker {
     margin-bottom: 8px;
     color: #87858a;
-    font-size: 9px;
+    font-size: calc(9px + var(--df-font-adjustment, 0px));
     letter-spacing: 2px;
 }
 
 .section-heading h2 {
     margin: 0;
     color: #f4f2f0;
-    font-size: 21px;
+    font-size: calc(21px + var(--df-font-adjustment, 0px));
     font-weight: 600;
     letter-spacing: 0.1px;
 }
@@ -505,7 +613,7 @@ button {
 .heading-arrow {
     margin-left: 5px;
     color: #E50914;
-    font-size: 26px;
+    font-size: calc(26px + var(--df-font-adjustment, 0px));
     font-weight: 400;
     vertical-align: -2px;
 }
@@ -513,7 +621,7 @@ button {
 .collection-note {
     padding-bottom: 4px;
     color: #77767a;
-    font-size: 9px;
+    font-size: calc(9px + var(--df-font-adjustment, 0px));
     letter-spacing: 1.5px;
 }
 
@@ -523,7 +631,44 @@ button {
     overflow-y: hidden;
     padding: 4px 4px 18px;
     scrollbar-width: none;
+    /* Espaço fixo para a seta direita: a largura da fileira nunca muda durante a navegação. */
+    margin-right: 62px;
+    margin-left: 62px;
 }
+
+.poster-row-wrap { position: relative; width: 100%; }
+/* Margem esquerda constante: a classe has-more-left não altera a largura da fileira. */
+.poster-row-wrap.has-more-left .poster-row { margin-left: 62px; }
+.poster-row-arrow {
+    position: absolute;
+    z-index: 5;
+    top: 42%;
+    width: 44px;
+    height: 54px;
+    border: 1px solid rgba(255,255,255,.24);
+    border-radius: 5px;
+    background: rgba(9,10,13,.88);
+    color: #fff;
+    font-size: calc(34px + var(--df-font-adjustment, 0px));
+    line-height: 1;
+    cursor: pointer;
+}
+.poster-row-arrow[hidden] { display: none; }
+.poster-row-arrow-right { right: 5px; }
+.poster-row-arrow-left { left: 5px; }
+.poster-row-wrap.has-more-right:after,
+.poster-row-wrap.has-more-left:before {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    bottom: 18px;
+    width: 48px;
+    content: "";
+    pointer-events: none;
+}
+.poster-row-wrap.has-more-right:after { right: 62px; background: linear-gradient(90deg, transparent, rgba(9,10,13,.72)); }
+.poster-row-wrap.has-more-left:before { left: 0; background: linear-gradient(90deg, rgba(9,10,13,.72), transparent); }
+.poster-row-arrow:focus { outline: 3px solid #f4f2f0; outline-offset: 2px; }
 
 .poster-row::-webkit-scrollbar {
     display: none;
@@ -549,6 +694,41 @@ button {
     border-radius: 3px;
     background: #282a31;
     transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+/* Cartaz real da lista IPTV: imagem de fundo preservando proporção (cover),
+ * com escurecimento inferior para manter título/legibilidade. */
+.poster-art-com-capa .poster-art-img,
+.poster-art-img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.poster-art-com-capa:before,
+.poster-art-com-capa:after {
+    display: none;
+}
+
+.poster-art-com-capa .poster-sun,
+.poster-art-com-capa .poster-shape {
+    display: none;
+}
+
+.poster-art-com-capa .poster-word-capa {
+    z-index: 1;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.poster-art-com-capa .poster-number {
+    z-index: 1;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
 }
 
 .poster-art:before,
@@ -607,7 +787,7 @@ button {
     bottom: 17px;
     left: 13px;
     color: rgba(255, 255, 255, 0.95);
-    font-size: 15px;
+    font-size: calc(15px + var(--df-font-adjustment, 0px));
     font-weight: 700;
     letter-spacing: 1.4px;
     line-height: 1.15;
@@ -620,7 +800,7 @@ button {
     top: 11px;
     left: 12px;
     color: rgba(255, 255, 255, 0.67);
-    font-size: 8px;
+    font-size: calc(8px + var(--df-font-adjustment, 0px));
     letter-spacing: 1.5px;
 }
 
@@ -661,7 +841,7 @@ button {
 .poster-title {
     overflow: hidden;
     color: #e8e6e4;
-    font-size: 12px;
+    font-size: calc(12px + var(--df-font-adjustment, 0px));
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -670,7 +850,7 @@ button {
 .poster-genre {
     margin-top: 4px;
     color: #858389;
-    font-size: 10px;
+    font-size: calc(10px + var(--df-font-adjustment, 0px));
 }
 
 .page-footer {
@@ -680,7 +860,7 @@ button {
     padding: 13px 0 22px;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
     color: #69696e;
-    font-size: 8px;
+    font-size: calc(8px + var(--df-font-adjustment, 0px));
     letter-spacing: 1.2px;
 }
 
@@ -721,7 +901,7 @@ button {
     border-radius: 4px;
     background: rgba(28, 29, 34, 0.96);
     color: #f5f2ef;
-    font-size: 13px;
+    font-size: calc(13px + var(--df-font-adjustment, 0px));
     opacity: 0;
     pointer-events: none;
     transform: translateY(8px);
@@ -739,14 +919,29 @@ button {
         padding: 0 4%;
     }
 
+    .brand-name {
+        font-size: calc(20px + var(--df-font-adjustment, 0px));
+        letter-spacing: 2px;
+    }
+
+    .brand-mark {
+        transform: scale(0.88) skew(-18deg);
+        transform-origin: left center;
+        margin-right: 6px;
+    }
+
     .main-nav {
-        margin-left: 25px;
+        margin-left: 4px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
     }
 
     .nav-link {
         padding-right: 9px;
         padding-left: 9px;
-        font-size: 13px;
+        padding-right: 7px;
+        padding-left: 7px;
+        font-size: calc(12px + var(--df-font-adjustment, 0px));
     }
 
     .hero {
@@ -755,13 +950,13 @@ button {
     }
 
     .hero-copy {
-        top: 23%;
+        top: calc(23% + var(--df-hero-offset, 0px));
         left: 6%;
         width: 52%;
     }
 
     .hero h1 {
-        font-size: 48px;
+        font-size: calc(48px + var(--df-font-adjustment, 0px));
     }
 
     .collection-section {
@@ -783,13 +978,18 @@ button {
         min-height: 500px;
         height: 76vh;
     }
+    /* Em telas de pouca altura o deslocamento de acessibilidade é reduzido
+     * para o texto do hero não invadir o menu superior. */
+    .hero-copy {
+        top: calc(24% + (var(--df-hero-offset, 0px) * 0.4));
+    }
 
     .hero-copy {
-        top: 24%;
+        top: calc(24% + var(--df-hero-offset, 0px));
     }
 
     .hero h1 {
-        font-size: 50px;
+        font-size: calc(50px + var(--df-font-adjustment, 0px));
     }
 
     .content-type {
@@ -797,7 +997,7 @@ button {
     }
 
     .hero-description {
-        font-size: 13px;
+        font-size: calc(13px + var(--df-font-adjustment, 0px));
     }
 
     .hero-actions {
@@ -805,14 +1005,53 @@ button {
     }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 1450px) and (min-width: 901px) {
+    /* Faixa intermediária: a topbar quebra em duas linhas para o menu não
+     * invadir o logotipo (o espaço não é suficiente para 7 itens + perfil). */
     .topbar {
-        height: 72px;
-        padding: 0 18px;
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 64px;
+        padding-top: 6px;
+        padding-bottom: 6px;
     }
 
     .brand-name {
-        font-size: 18px;
+        font-size: calc(21px + var(--df-font-adjustment, 0px));
+        letter-spacing: 2px;
+    }
+
+    .main-nav {
+        order: 3;
+        width: 100%;
+        flex: 1 0 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+        margin: 4px 0 0;
+    }
+
+    .profile-chip {
+        order: 2;
+        margin-left: auto;
+    }
+
+    .nav-link {
+        padding: 10px 9px;
+        font-size: calc(13px + var(--df-font-adjustment, 0px));
+    }
+}
+
+@media (max-width: 620px) {
+    .topbar {
+        height: auto;
+        min-height: 72px;
+        flex-wrap: wrap;
+        gap: 0 8px;
+        padding: 8px 18px;
+    }
+
+    .brand-name {
+        font-size: calc(18px + var(--df-font-adjustment, 0px));
         letter-spacing: 2px;
     }
 
@@ -823,22 +1062,34 @@ button {
     }
 
     .main-nav {
-        margin-left: 12px;
+        order: 3;
+        width: 100%;
+        flex: 1 0 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+        margin: 4px 0 0;
     }
 
     .nav-link {
         padding: 10px 6px;
-        font-size: 11px;
+        font-size: calc(11px + var(--df-font-adjustment, 0px));
     }
 
-    .profile-label,
     .nav-link:nth-child(3),
     .nav-link:nth-child(4) {
         display: none;
     }
 
     .profile-chip {
+        order: 2;
+        max-width: 190px;
+        min-width: 116px;
         margin-left: auto;
+    }
+
+    .profile-label {
+        max-width: 138px;
+        font-size: calc(14px + var(--df-font-adjustment, 0px));
     }
 
     .hero {
@@ -859,18 +1110,18 @@ button {
     }
 
     .hero-copy {
-        top: 27%;
+        top: calc(27% + var(--df-hero-offset, 0px));
         left: 7%;
         width: 82%;
     }
 
     .hero h1 {
-        font-size: 44px;
+        font-size: calc(44px + var(--df-font-adjustment, 0px));
     }
 
     .hero-description {
         max-width: 340px;
-        font-size: 13px;
+        font-size: calc(13px + var(--df-font-adjustment, 0px));
     }
 
     .hero-index,
@@ -894,7 +1145,7 @@ button {
     .page-footer {
         margin-right: 18px;
         margin-left: 18px;
-        font-size: 7px;
+        font-size: calc(7px + var(--df-font-adjustment, 0px));
     }
 }
 
@@ -1029,10 +1280,10 @@ button {
 .detalhes-corpo h1 {
     margin: 12px 0 14px;
     color: #fff;
-    font-size: 46px;
+    font-size: calc(46px + var(--df-font-adjustment, 0px));
     font-weight: 700;
     letter-spacing: -1.5px;
-    line-height: 1.05;
+    line-height: 1.12;
 }
 
 .detalhes-generos {
@@ -1048,7 +1299,7 @@ button {
     border-radius: 20px;
     background: rgba(229, 9, 20, 0.12);
     color: #ffb3ad;
-    font-size: 11px;
+    font-size: calc(11px + var(--df-font-adjustment, 0px));
     letter-spacing: 0.8px;
 }
 
@@ -1089,13 +1340,13 @@ button {
     background: #161a23;
     color: #e8e6e4;
     font: inherit;
-    font-size: 12px;
+    font-size: calc(12px + var(--df-font-adjustment, 0px));
     cursor: pointer;
 }
 
 .fundo-cat-chip .fundo-cat-total {
     color: #8b93a2;
-    font-size: 10px;
+    font-size: calc(10px + var(--df-font-adjustment, 0px));
 }
 
 .fundo-cat-chip.selecionado {
@@ -1147,14 +1398,14 @@ button {
 .fundo-card .fundo-nome {
     margin: 10px 12px 3px;
     color: #f4f2f0;
-    font-size: 12px;
+    font-size: calc(12px + var(--df-font-adjustment, 0px));
     font-weight: 700;
 }
 
 .fundo-card .fundo-cat {
     margin: 0 12px;
     color: #8b93a2;
-    font-size: 10px;
+    font-size: calc(10px + var(--df-font-adjustment, 0px));
     letter-spacing: 0.6px;
 }
 
@@ -1201,7 +1452,7 @@ button {
     background: #0c0f14;
     color: #fff;
     font: inherit;
-    font-size: 17px;
+    font-size: calc(17px + var(--df-font-adjustment, 0px));
 }
 
 .pesquisa-linha input:focus {
@@ -1228,7 +1479,7 @@ button {
     background: #161a23;
     color: #f0f2f5;
     font: inherit;
-    font-size: 15px;
+    font-size: calc(15px + var(--df-font-adjustment, 0px));
     cursor: pointer;
 }
 
@@ -1265,7 +1516,7 @@ button {
 .perfis-head h1 {
     margin: 8px 0 34px;
     color: #fff;
-    font-size: 36px;
+    font-size: calc(36px + var(--df-font-adjustment, 0px));
     font-weight: 700;
 }
 
@@ -1305,7 +1556,7 @@ button {
     justify-content: center;
     border-radius: 50%;
     background: #1c222e;
-    font-size: 40px;
+    font-size: calc(40px + var(--df-font-adjustment, 0px));
     line-height: 1;
 }
 
@@ -1327,13 +1578,13 @@ button {
 .perfil-nome {
     margin-top: 14px;
     color: #f4f2f0;
-    font-size: 16px;
+    font-size: calc(16px + var(--df-font-adjustment, 0px));
     font-weight: 700;
 }
 
 .perfil-tema {
     margin-top: 5px;
-    font-size: 10px;
+    font-size: calc(10px + var(--df-font-adjustment, 0px));
     letter-spacing: 1px;
     text-transform: uppercase;
 }
@@ -1352,7 +1603,7 @@ button {
 
 .perfil-card-novo .perfil-avatar-grande {
     color: #E50914;
-    font-size: 34px;
+    font-size: calc(34px + var(--df-font-adjustment, 0px));
 }
 
 .perfil-card-perfil {
@@ -1368,7 +1619,7 @@ button {
     border-radius: 4px;
     background: rgba(28, 32, 42, 0.9);
     color: #c9ced8;
-    font-size: 11px;
+    font-size: calc(11px + var(--df-font-adjustment, 0px));
     cursor: pointer;
 }
 
@@ -1381,7 +1632,7 @@ button {
     content: "ATIVO";
     margin-top: 10px;
     color: #E50914;
-    font-size: 9px;
+    font-size: calc(9px + var(--df-font-adjustment, 0px));
     font-weight: 700;
     letter-spacing: 2px;
 }
@@ -1420,7 +1671,7 @@ button {
 .modal h2 {
     margin: 0 0 20px;
     color: #fff;
-    font-size: 24px;
+    font-size: calc(24px + var(--df-font-adjustment, 0px));
 }
 
 .modal-pequeno {
@@ -1429,7 +1680,7 @@ button {
 
 .modal-texto {
     color: #b6bcc6;
-    font-size: 14px;
+    font-size: calc(14px + var(--df-font-adjustment, 0px));
     line-height: 1.55;
 }
 
@@ -1437,7 +1688,7 @@ button {
     display: block;
     margin-bottom: 8px;
     color: #9aa4b5;
-    font-size: 12px;
+    font-size: calc(12px + var(--df-font-adjustment, 0px));
     letter-spacing: 1px;
 }
 
@@ -1449,7 +1700,7 @@ button {
     background: #0c0f14;
     color: #fff;
     font: inherit;
-    font-size: 16px;
+    font-size: calc(16px + var(--df-font-adjustment, 0px));
 }
 
 .modal-campo input:focus {
@@ -1461,7 +1712,7 @@ button {
 .modal-rotulo {
     margin: 22px 0 10px;
     color: #9aa4b5;
-    font-size: 12px;
+    font-size: calc(12px + var(--df-font-adjustment, 0px));
     letter-spacing: 1px;
 }
 
@@ -1481,7 +1732,7 @@ button {
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 50%;
     background: #1a1f2a;
-    font-size: 28px;
+    font-size: calc(28px + var(--df-font-adjustment, 0px));
     cursor: pointer;
 }
 
@@ -1526,7 +1777,7 @@ button {
 .iptv-aviso-player {
     max-width: 1150px;
     color: #aeb4c0;
-    font-size: 14px;
+    font-size: calc(14px + var(--df-font-adjustment, 0px));
     line-height: 1.55;
 }
 
@@ -1544,7 +1795,7 @@ button {
     background: #151922;
     color: #d7dbe2;
     font: inherit;
-    font-size: 15px;
+    font-size: calc(15px + var(--df-font-adjustment, 0px));
     cursor: pointer;
 }
 
@@ -1603,14 +1854,14 @@ button {
     background: #1b202a;
     color: #e4e6eb;
     font: inherit;
-    font-size: 12px;
+    font-size: calc(12px + var(--df-font-adjustment, 0px));
 }
 
 .iptv-status {
     min-height: 22px;
     margin: 16px 0;
     color: #aeb4c0;
-    font-size: 14px;
+    font-size: calc(14px + var(--df-font-adjustment, 0px));
 }
 
 .iptv-status.sucesso {
@@ -1650,13 +1901,13 @@ button {
 .iptv-importacao h2 {
     margin: 0 0 8px;
     color: #fff;
-    font-size: 19px;
+    font-size: calc(19px + var(--df-font-adjustment, 0px));
 }
 
 .iptv-contagem,
 .iptv-limit-note {
     color: #aeb4c0;
-    font-size: 13px;
+    font-size: calc(13px + var(--df-font-adjustment, 0px));
 }
 
 .iptv-categorias {
@@ -1673,7 +1924,7 @@ button {
     background: #191e28;
     color: #e8e8eb;
     font: inherit;
-    font-size: 12px;
+    font-size: calc(12px + var(--df-font-adjustment, 0px));
 }
 
 .iptv-categoria.ativo {
@@ -1687,6 +1938,41 @@ button {
     gap: 8px;
 }
 
+.iptv-catalogo-vod {
+    margin-top: 38px;
+    padding-top: 26px;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+}
+.iptv-catalogo-vod h2 { color: #fff; font-size: calc(24px + var(--df-font-adjustment, 0px)); margin: 14px 0; }
+.iptv-vod-tabs { display: flex; flex-wrap: wrap; margin: 14px 0; }
+.iptv-vod-tabs > * { margin: 0 10px 10px 0; }
+.iptv-vod-grid { display: flex; flex-wrap: wrap; }
+.iptv-vod-card-wrap { flex: 0 0 150px; width: 150px; min-width: 0; margin: 0 18px 18px 0; }
+.iptv-vod-card {
+    min-width: 0; padding: 0 0 12px; overflow: hidden; text-align: left;
+    border: 1px solid rgba(255,255,255,.14); border-radius: 6px;
+    background: #141519; color: #f5f5f5; cursor: pointer;
+}
+.iptv-vod-card img, .iptv-vod-sem-capa {
+    width: 100%; height: 225px; object-fit: cover; background: #202126;
+}
+.iptv-vod-sem-capa { display: flex; align-items: center; justify-content: center; color: #b7b8bd; }
+.iptv-vod-title, .iptv-vod-meta { display: block; padding: 8px 10px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iptv-vod-title { font-size: calc(16px + var(--df-font-adjustment, 0px)); font-weight: 600; }
+.iptv-vod-meta { color: #b7b8bd; font-size: calc(13px + var(--df-font-adjustment, 0px)); }
+.iptv-vod-card:focus, .iptv-vod-card:hover { outline: 3px solid #E50914; outline-offset: 2px; }
+.iptv-vod-card > * { pointer-events: none; }
+.iptv-vod-card-wrap .iptv-favorito { display: block; width: 100%; margin-top: 6px; }
+.iptv-vod-vazio { padding: 18px; color: #c4c4c8; }
+.iptv-vod-detail { margin-top: 26px; padding: 24px; background: #17181c; border-left: 4px solid #E50914; }
+.iptv-vod-detail-poster { float: left; width: 150px; height: 225px; object-fit: cover; margin: 0 20px 12px 0; }
+.iptv-vod-detail p { max-width: 1100px; color: #d4d4d8; line-height: 1.5; word-wrap: break-word; }
+.iptv-episode { display: block; margin: 10px 0; max-width: 100%; text-align: left; white-space: normal; }
+@media (max-width: 900px) {
+    .iptv-vod-card-wrap { flex-basis: 125px; width: 125px; margin-right: 12px; margin-bottom: 12px; }
+    .iptv-vod-title { font-size: calc(14px + var(--df-font-adjustment, 0px)); }
+}
+
 .iptv-canal-item {
     display: flex;
     width: calc(33.333% - 8px);
@@ -1696,7 +1982,7 @@ button {
     border-radius: 4px;
     background: #191e28;
     color: #d8dbe2;
-    font-size: 12px;
+    font-size: calc(12px + var(--df-font-adjustment, 0px));
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -1724,7 +2010,7 @@ button {
     border: 0;
     background: transparent;
     color: #ffd778;
-    font-size: 22px;
+    font-size: calc(22px + var(--df-font-adjustment, 0px));
 }
 
 .iptv-paginacao {
@@ -1741,7 +2027,7 @@ button {
 .iptv-epg-status {
     min-height: 18px;
     color: #aeb4c0;
-    font-size: 13px;
+    font-size: calc(13px + var(--df-font-adjustment, 0px));
 }
 
 .iptv-player {
@@ -1784,13 +2070,13 @@ button {
 }
 
 .player-overlay button { pointer-events: auto; }
-.player-topline h1 { margin: 4px 0 8px; font-size: 34px; }
-.player-epg, .player-proximo, .player-status { margin: 5px 0; font-size: 17px; }
+.player-topline h1 { margin: 4px 0 8px; font-size: calc(34px + var(--df-font-adjustment, 0px)); }
+.player-epg, .player-proximo, .player-status { margin: 5px 0; font-size: calc(17px + var(--df-font-adjustment, 0px)); }
 .player-proximo { color: #c5cbd4; }
 .player-status.erro { color: #ff9b9b; }
 .player-controls { display: flex; gap: 14px; }
 .player-subtitles { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; max-width: 1500px; margin: 14px 0; padding: 12px; background: rgba(9,10,13,.82); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; }
-.player-subtitles label, .player-subtitle-sync span, #player-subtitle-status { color: #fff; font-size: 16px; }
+.player-subtitles label, .player-subtitle-sync span, #player-subtitle-status { color: #fff; font-size: calc(16px + var(--df-font-adjustment, 0px)); }
 .player-subtitles select, .player-subtitles input { min-height: 44px; max-width: 360px; padding: 8px 12px; color: #fff; background: #20232a; border: 1px solid #737984; border-radius: 4px; font: inherit; }
 .player-subtitle-sync { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 #player-subtitle-status { width: 100%; margin: 0; color: #c5cbd4; }
@@ -1810,7 +2096,7 @@ button {
     border-radius: 5px;
     background: #161a23;
     color: #e8e6e4;
-    font-size: 11px;
+    font-size: calc(11px + var(--df-font-adjustment, 0px));
     cursor: pointer;
     text-align: left;
 }
@@ -1860,7 +2146,7 @@ button {
     border: 0;
     background: transparent;
     color: #4a4f5a;
-    font-size: 30px;
+    font-size: calc(30px + var(--df-font-adjustment, 0px));
     line-height: 1;
     cursor: pointer;
     transition: color 120ms ease, transform 120ms ease;
@@ -1896,7 +2182,7 @@ button {
 .explorar-head h1 {
     margin: 8px 0 0;
     color: #f4f2f0;
-    font-size: 34px;
+    font-size: calc(34px + var(--df-font-adjustment, 0px));
     font-weight: 700;
     letter-spacing: -0.5px;
 }
@@ -1904,6 +2190,110 @@ button {
 .explorar-head .heading-arrow {
     color: #E50914;
 }
+
+
+/* Acessibilidade: seletor de tamanho de fonte */
+.accessibility-panel label {
+    display: block;
+    margin: 16px 0 9px;
+    color: #f4f2f0;
+    font-size: calc(18px + var(--df-font-adjustment, 0px));
+    font-weight: 600;
+}
+
+.accessibility-panel select {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    min-height: 52px;
+    padding: 10px 16px;
+    border: 1px solid rgba(255,255,255,.24);
+    border-radius: 4px;
+    background: #171b24;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: calc(18px + var(--df-font-adjustment, 0px));
+}
+
+.accessibility-panel select:focus {
+    outline: 3px solid #E50914;
+    outline-offset: 4px;
+    border-color: #E50914;
+}
+
+.accessibility-panel #accessibility-font-status {
+    min-height: 24px;
+    margin-top: 14px;
+    color: #c5c7ce;
+    font-size: calc(16px + var(--df-font-adjustment, 0px));
+    line-height: 1.5;
+}
+.settings-screen,
+.parental-screen {
+    min-height: 100vh;
+    padding: 140px 5.2% 52px;
+    color: #f4f2f0;
+}
+.settings-panel,
+.parental-panel {
+    max-width: 1120px;
+    margin: 0 0 24px;
+    padding: 24px 28px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 6px;
+    background: rgba(18,21,28,.94);
+}
+.settings-panel h2,
+.parental-panel h2 { margin: 0 0 14px; font-size: calc(22px + var(--df-font-adjustment, 0px)); }
+.settings-panel p,
+.parental-panel p,
+.parental-screen > p { max-width: 1000px; color: #c5c7ce; line-height: 1.55; }
+.parental-panel label:not(.parental-option) { display: block; margin: 16px 0 7px; color: #d7d8dc; }
+.parental-panel input[type="password"],
+.parental-panel select {
+    width: 100%;
+    max-width: 520px;
+    min-height: 46px;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 4px;
+    background: #0c0f14;
+    color: #fff;
+    font: inherit;
+    font-size: calc(18px + var(--df-font-adjustment, 0px));
+}
+.parental-panel input:focus,
+.parental-panel select:focus { outline: 3px solid #e50914; outline-offset: 2px; }
+.parental-option { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 10px 0; color: #f0f0f2; }
+.parental-option input { width: 26px; height: 26px; accent-color: #e50914; }
+.parental-profile-list { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 24px; }
+.parental-profile-row {
+    display: flex;
+    flex: 1 1 290px;
+    min-width: 260px;
+    max-width: 520px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 62px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 5px;
+    background: #101319;
+    color: #f4f2f0;
+    text-align: left;
+    cursor: pointer;
+}
+.parental-profile-row:focus,
+.parental-profile-row.is-selected { outline: 2px solid #e50914; outline-offset: 2px; }
+.parental-profile-avatar { flex: 0 0 36px; width: 36px; height: 36px; object-fit: contain; }
+.parental-profile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 auto; }
+.parental-profile-state { flex: 0 0 auto; font-size: calc(13px + var(--df-font-adjustment, 0px)); font-weight: 700; }
+.parental-profile-state.is-blocked { color: #ff918a; }
+.parental-profile-state.is-allowed { color: #9ed8b3; }
+.parental-limitation { margin: 22px 0; font-size: calc(13px + var(--df-font-adjustment, 0px)); }
+.parental-status { min-height: 28px; color: #f6c677 !important; }
 
 .genre-grid {
     display: flex;
@@ -1926,7 +2316,7 @@ button {
 }
 
 .genre-chip .genre-name {
-    font-size: 15px;
+    font-size: calc(15px + var(--df-font-adjustment, 0px));
     font-weight: 700;
     letter-spacing: 0.2px;
 }
@@ -1934,7 +2324,7 @@ button {
 .genre-chip .genre-count {
     margin-top: 6px;
     color: #ff6b61;
-    font-size: 11px;
+    font-size: calc(11px + var(--df-font-adjustment, 0px));
     letter-spacing: 1px;
 }
 
@@ -1958,7 +2348,7 @@ button {
 }
 
 #genre-results .row-title {
-    font-size: 26px;
+    font-size: calc(26px + var(--df-font-adjustment, 0px));
 }
 
 /* ---------- Etapa 2: fileiras dinâmicas ---------- */
@@ -1974,7 +2364,7 @@ button {
 .row-title {
     margin: 0;
     color: #f4f2f0;
-    font-size: 20px;
+    font-size: calc(20px + var(--df-font-adjustment, 0px));
     font-weight: 600;
     letter-spacing: 0.1px;
 }
@@ -1982,7 +2372,7 @@ button {
 .row-title .heading-arrow {
     margin-left: 5px;
     color: #E50914;
-    font-size: 24px;
+    font-size: calc(24px + var(--df-font-adjustment, 0px));
     font-weight: 400;
     vertical-align: -2px;
 }
@@ -1993,7 +2383,7 @@ button {
     border-radius: 4px;
     background: rgba(20, 26, 38, 0.55);
     color: #9aa4b5;
-    font-size: 13px;
+    font-size: calc(13px + var(--df-font-adjustment, 0px));
     line-height: 1.5;
 }
 

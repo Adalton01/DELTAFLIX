@@ -371,11 +371,16 @@
     return r;
   }
 
+  function visiveis(lista) {
+    return global.DeltaflixParental ? global.DeltaflixParental.filter(lista) : lista.slice(0);
+  }
+
   function porGenero(genero, tipo) {
     var r = [],
       i;
-    for (i = 0; i < catalogo.length; i += 1) {
-      var c = catalogo[i];
+    var itens = visiveis(catalogo);
+    for (i = 0; i < itens.length; i += 1) {
+      var c = itens[i];
       if (tipo && c.tipo !== tipo) {
         continue;
       }
@@ -405,16 +410,16 @@
   }
 
   /* Exporta API simples em ES5. */
-  global.DeltaflixData = {
-    catalogo: catalogo,
+  var api = {
     fileiras: fileiras,
     generosTodos: GENEROS_TODOS,
     destaques: function () {
       var r = [],
         i;
-      for (i = 0; i < catalogo.length; i += 1) {
-        if (catalogo[i].destaque) {
-          r.push(catalogo[i]);
+      var itens = visiveis(catalogo);
+      for (i = 0; i < itens.length; i += 1) {
+        if (itens[i].destaque) {
+          r.push(itens[i]);
         }
       }
       return r;
@@ -422,8 +427,18 @@
     porId: function (id) {
       var i;
       for (i = 0; i < catalogo.length; i += 1) {
-        if (catalogo[i].id === id) {
+        if (catalogo[i].id === id && (!global.DeltaflixParental || !global.DeltaflixParental.isBlocked(catalogo[i]))) {
           return catalogo[i];
+        }
+      }
+      /* Itens da lista IPTV (filmes/séries) registrados via home. */
+      var extra = [api.filmesIptv, api.seriesIptv];
+      for (i = 0; i < extra.length; i += 1) {
+        if (typeof extra[i] === "function") {
+          var listaExtra = extra[i]();
+          for (var j = 0; j < listaExtra.length; j += 1) {
+            if (listaExtra[j].id === id) { return listaExtra[j]; }
+          }
         }
       }
       return null;
@@ -457,10 +472,12 @@
       return r;
     },
     emAlta: function () {
-      return ordenarPor("popularidade", catalogo).slice(0, 10);
+      return ordenarPor("popularidade", visiveis(catalogo)).slice(0, 10);
     },
     adicionadosRecentes: function () {
-      return ordenarPor("adicao", catalogo).slice(0, 10);
+      return ordenarPor("adicao", visiveis(catalogo)).slice(0, 10);
     },
   };
+  Object.defineProperty(api, "catalogo", { enumerable: true, get: function () { return visiveis(catalogo); } });
+  global.DeltaflixData = api;
 })(window);

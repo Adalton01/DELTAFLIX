@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="theme-color" content="#090a0d"/>
+    <title>DELTAFLIX | Sua próxima história</title>
+    <link rel="stylesheet" type="text/css" href="css/style.css"/>
+    <script src="./js/parental.js" defer></script>
+    <script src="./js/data.js" defer></script>
+    <script src="./js/perfis.js" defer></script>
+    <script src="./js/fundos.js" defer></script>
+    <script src="./js/pesquisa.js" defer></script>
+    <script src="./js/iptv.js" defer></script>
+    <script src="./js/epg.js" defer></script>
+    <script src="./js/player.js" defer></script>
+    <script src="./js/carousel.js" defer></script>
+    <script src="./js/acessibilidade.js" defer></script>
+    <script src="./main.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <a class="brand focusable" href="#inicio" id="brand-home" aria-label="DELTAFLIX, início">
+                <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
+                <span class="brand-name">DELTA<span>FLIX</span></span>
+            </a>
+            <nav class="main-nav" aria-label="Navegação principal">
+                <button class="nav-link focusable is-current" id="nav-home" data-target="inicio">Início</button>
+                <button class="nav-link focusable" data-target="colecao">Explorar</button>
+                <button class="nav-link focusable" data-target="categorias">Categorias</button>
+                <button class="nav-link focusable" data-action="pesquisa" aria-label="Pesquisar">Pesquisar</button>
+                <button class="nav-link focusable" data-action="fundos" aria-label="Papéis de parede">Fundos</button>
+                <button class="nav-link focusable" data-action="list">Minha lista</button>
+                <button class="nav-link focusable" id="nav-configuracoes" data-action="abrir-configuracoes">Configurações</button>
+                <button class="nav-link focusable" id="nav-iptv" data-action="abrir-iptv" aria-label="Configuração IPTV">Configuração IPTV</button>
+            </nav>
+            <div class="profile-chip focusable" id="chip-perfil" role="button" tabindex="0" aria-label="Trocar de perfil" data-action="trocar-perfil">
+                <span class="profile-avatar">D</span>
+                <span class="profile-label">Dalton</span>
+            </div>
+        </header>
+
+        <main id="inicio">
+            <section class="hero" aria-labelledby="hero-title">
+                <div class="hero-art" aria-hidden="true">
+                    <div class="hero-orbit orbit-one"></div>
+                    <div class="hero-orbit orbit-two"></div>
+                    <div class="hero-moon"></div>
+                    <div class="hero-ridge ridge-back"></div>
+                    <div class="hero-ridge ridge-front"></div>
+                    <div class="hero-glow"></div>
+                    <span class="art-caption">DELTA ORIGINALS <b>001</b></span>
+                </div>
+                <div class="hero-copy">
+                    <p class="eyebrow"><span class="live-dot"></span> UMA HISTÓRIA PARA DESCOBRIR</p>
+                    <p class="content-type">DESTAQUE <span>•</span> FILME DEMONSTRATIVO</p>
+                    <h1 id="hero-title">A Última<br/>Fronteira</h1>
+                    <p class="hero-description">Quando o mapa termina, a jornada começa. Uma equipe parte em busca de um lugar que não deveria existir.</p>
+                    <div class="hero-meta">
+                        <span class="meta-rating">L</span>
+                        <span>2026</span><span class="meta-separator">•</span><span>Aventura</span><span class="meta-separator">•</span><span>1h 48min</span>
+                    </div>
+                    <div class="hero-actions">
+                        <button class="action-button action-primary focusable" data-action="details">
+                            <span class="play-icon" aria-hidden="true"></span> Ver detalhes
+                        </button>
+                        <button class="action-button action-secondary focusable" data-action="list" aria-pressed="false">
+                            <span class="plus-icon" aria-hidden="true">+</span> Minha lista
+                        </button>
+                    </div>
+                </div>
+                <div class="hero-index"><span>01</span><i></i><span>03</span></div>
+                <div class="hero-bottom-fade"></div>
+            </section>
+
+            <section class="collection-section" id="colecao" aria-labelledby="collection-title">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker" id="categorias">ESCOLHIDOS PARA VOCÊ</p>
+                        <h2 id="collection-title">Catálogo <span class="heading-arrow">›</span></h2>
+                    </div>
+                    <span class="collection-note">CONTEÚDO DE DEMONSTRAÇÃO</span>
+                </div>
+                <div id="rows-container" aria-live="polite">
+                    <div class="poster-row" aria-label="Conteúdos em destaque">
+                    <button class="poster-card focusable poster-tide" data-title="Maré de Vidro" data-genre="Drama • 2026" aria-label="Maré de Vidro, drama demonstrativo">
+                        <span class="poster-art"><span class="poster-sun"></span><span class="poster-shape"></span><span class="poster-word">MARÉ<br/>DE VIDRO</span><span class="poster-number">D / 01</span></span>
+                        <span class="poster-info"><span class="poster-title">Maré de Vidro</span><span class="poster-genre">Drama · 2026</span></span>
+                    </button>
+                    <button class="poster-card focusable poster-north" data-title="Arquivo Boreal" data-genre="Mistério • 2025" aria-label="Arquivo Boreal, mistério demonstrativo">
+                        <span class="poster-art"><span class="poster-sun"></span><span class="poster-shape"></span><span class="poster-word">ARQUIVO<br/>BOREAL</span><span class="poster-number">D / 02</span></span>
+                        <span class="poster-info"><span class="poster-title">Arquivo Boreal</span><span class="poster-genre">Mistério · 2025</span></span>
+                    </button>
+                    <button class="poster-card focusable poster-city" data-title="Cidade Suspensa" data-genre="Ficção • 2026" aria-label="Cidade Suspensa, ficção demonstrativa">
+                        <span class="poster-art"><span class="poster-sun"></span><span class="poster-shape"></span><span class="poster-word">CIDADE<br/>SUSPENSA</span><span class="poster-number">D / 03</span></span>
+                        <span class="poster-info"><span class="poster-title">Cidade Suspensa</span><span class="poster-genre">Ficção · 2026</span></span>
+                    </button>
+                    <button class="poster-card focusable poster-orbit" data-title="Jardim Lunar" data-genre="Aventura • 2025" aria-label="Jardim Lunar, aventura demonstrativa">
+                        <span class="poster-art"><span class="poster-sun"></span><span class="poster-shape"></span><span class="poster-word">JARDIM<br/>LUNAR</span><span class="poster-number">D / 04</span></span>
+                        <span class="poster-info"><span class="poster-title">Jardim Lunar</span><span class="poster-genre">Aventura · 2025</span></span>
+                    </button>
+                    <button class="poster-card focusable poster-signal" data-title="O Último Sinal" data-genre="Suspense • 2026" aria-label="O Último Sinal, suspense demonstrativo">
+                        <span class="poster-art"><span class="poster-sun"></span><span class="poster-shape"></span><span class="poster-word">O ÚLTIMO<br/>SINAL</span><span class="poster-number">D / 05</span></span>
+                        <span class="poster-info"><span class="poster-title">O Último Sinal</span><span class="poster-genre">Suspense · 2026</span></span>
+                    </button>
+                    <button class="poster-card focusable poster-garden" data-title="Linha de Origem" data-genre="Drama • 2025" aria-label="Linha de Origem, drama demonstrativo">
+                        <span class="poster-art"><span class="poster-sun"></span><span class="poster-shape"></span><span class="poster-word">LINHA DE<br/>ORIGEM</span><span class="poster-number">D / 06</span></span>
+                        <span class="poster-info"><span class="poster-title">Linha de Origem</span><span class="poster-genre">Drama · 2025</span></span>
+                    </button>
+                </div>
+                </div>
+            </section>
+            <footer class="page-footer">
+                <span>DELTAFLIX <b>•</b> EXPERIÊNCIA DE DEMONSTRAÇÃO</span>
+                <span>SEM CATÁLOGO OU SERVIÇO DE REPRODUÇÃO CONECTADO</span>
+            </footer>
+        </main>
+
+        <main id="explorar" class="explorar-screen" hidden aria-labelledby="explorar-title">
+            <div class="explorar-head">
+                <p class="section-kicker">DESCUBRA POR GÊNERO</p>
+                <h1 id="explorar-title">Explorar <span class="heading-arrow">›</span></h1>
+            </div>
+            <div class="genre-grid" id="genre-grid" role="listbox" aria-label="Gêneros disponíveis"></div>
+            <div class="genre-results" id="genre-results" hidden>
+                <div class="explorar-head">
+                    <button class="action-button action-secondary focusable" id="btn-voltar-generos" data-action="voltar-generos">‹ Voltar aos gêneros</button>
+                    <h2 class="row-title" id="genre-results-title"></h2>
+                </div>
+                <div class="pesquisa-linha">
+                    <input id="inp-pesquisa-genero" type="text" class="focusable" placeholder="Pesquisar neste gênero…" readonly/>
+                    <button class="action-button action-secondary focusable" data-filtro-tipo="todos" aria-pressed="true">Todos</button>
+                    <button class="action-button action-secondary focusable" data-filtro-tipo="filme" aria-pressed="false">Filmes</button>
+                    <button class="action-button action-secondary focusable" data-filtro-tipo="serie" aria-pressed="false">Séries</button>
+                    <button class="action-button action-secondary focusable" data-filtro-ano="todos" aria-pressed="true">Todos os anos</button>
+                    <button class="action-button action-secondary focusable" data-filtro-ano="2026" aria-pressed="false">2026</button>
+                    <button class="action-button action-secondary focusable" data-filtro-ano="2025" aria-pressed="false">2025</button>
+                    <button class="action-button action-secondary focusable" data-action="limpar-filtros">Limpar filtros</button>
+                </div>
+                <div id="genre-rows"></div>
+            </div>
+        </main>
+        <main id="detalhes" class="detalhes-screen" hidden aria-labelledby="det-titulo">
+            <button class="action-button action-secondary focusable btn-voltar-detalhes" id="btn-voltar-detalhes" data-action="voltar-detalhes">‹ Voltar</button>
+            <div class="detalhes-backdrop" id="det-backdrop" aria-hidden="true">
+                <span class="art-caption">DELTA ORIGINALS <b>DETALHES</b></span>
+            </div>
+            <div class="detalhes-corpo">
+                <p class="content-type" id="det-tipo">DESTAQUE <span>•</span> FILME</p>
+                <h1 id="det-titulo">—</h1>
+                <p class="hero-description" id="det-descricao">—</p>
+                <div class="hero-meta" id="det-meta"></div>
+                <div class="detalhes-generos" id="det-generos" aria-label="Gêneros"></div>
+                <div class="hero-actions">
+                    <button class="action-button action-primary focusable" id="det-btn-lista" data-action="lista-detalhes" aria-pressed="false">
+                        <span class="plus-icon" aria-hidden="true">+</span> <span id="det-btn-lista-label">Adicionar à minha lista</span>
+                    </button>
+                    <button class="action-button action-secondary focusable" data-action="demo-aviso">Mais informações</button>
+                </div>
+                <div class="avaliacao-bloco" id="avaliacao-bloco">
+                    <p class="modal-rotulo">Sua avaliação</p>
+                    <div class="estrelas" id="estrelas" role="radiogroup" aria-label="Avaliação de 1 a 5 estrelas"></div>
+                    <button class="action-button action-secondary focusable" id="btn-remover-avaliacao" data-action="remover-avaliacao" hidden>Remover avaliação</button>
+                </div>
+            </div>
+            <div class="detalhes-rodape-fade"></div>
+        </main>
+        <!-- Etapa 6: galeria de papéis de parede -->
+        <main id="tela-fundos" class="fundos-screen" hidden aria-labelledby="fundos-titulo">
+            <div class="explorar-head">
+                <p class="section-kicker">PERSONALIZE O SEU PERFIL</p>
+                <h1 id="fundos-titulo">Papéis de parede <span class="heading-arrow">›</span></h1>
+            </div>
+            <div class="fundo-categorias" id="fundo-categorias" aria-label="Categorias de fundos"></div>
+            <div class="fundo-preview" id="fundo-preview" aria-hidden="true"></div>
+            <div class="fundo-grade" id="fundo-grade" aria-label="Galeria de fundos"></div>
+            <div class="fundo-controles" id="fundo-controles">
+                <div class="modal-campo">
+                    <label for="rng-escuro">Escurecimento da imagem</label>
+                    <input id="rng-escuro" type="range" min="0" max="90" value="45" class="focusable" data-ajuste="escuro"/>
+                </div>
+                <div class="modal-campo">
+                    <label for="rng-camada">Transparência da camada</label>
+                    <input id="rng-camada" type="range" min="0" max="60" value="25" class="focusable" data-ajuste="camada"/>
+                </div>
+            </div>
+            <div class="modal-acoes">
+                <button class="action-button action-primary focusable" id="btn-aplicar-fundo" data-action="aplicar-fundo">Aplicar fundo</button>
+                <button class="action-button action-secondary focusable" data-action="restaurar-fundo">Restaurar padrão</button>
+                <button class="action-button action-secondary focusable" data-action="voltar-inicio">‹ Voltar</button>
+            </div>
+        </main>
+
+        <main id="tela-configuracoes" class="settings-screen" hidden aria-labelledby="settings-title">
+            <div class="explorar-head">
+                <p class="section-kicker">PREFERÊNCIAS DO APLICATIVO</p>
+                <h1 id="settings-title">Configurações <span class="heading-arrow">›</span></h1>
+            </div>
+            <section class="settings-panel accessibility-panel" aria-labelledby="accessibility-title">
+                <h2 id="accessibility-title">Acessibilidade</h2>
+                <p id="accessibility-description">Ajuste o tamanho dos textos para melhorar a leitura na televisão. A preferência será mantida nas próximas inicializações.</p>
+                <label for="accessibility-font-size">Tamanho da fonte</label>
+                <select id="accessibility-font-size" class="focusable" aria-describedby="accessibility-description accessibility-font-status">
+                    <option value="padrao">Padrão</option>
+                    <option value="grande">Grande</option>
+                    <option value="muitoGrande">Muito grande</option>
+                    <option value="maximo">Máximo</option>
+                </select>
+                <p id="accessibility-font-status" role="status" aria-live="polite">Tamanho padrão selecionado.</p>
+            </section>
+            <section class="settings-panel" aria-label="Opções de configuração">
+                <h2>Família e acesso</h2>
+                <p>Configure o bloqueio global e as restrições individuais dos perfis.</p>
+                <button class="action-button action-primary focusable" data-action="abrir-parental">Controle parental</button>
+            </section>
+            <button class="action-button action-secondary focusable" data-action="voltar-inicio">‹ Voltar ao início</button>
+        </main>
+
+        <main id="tela-parental" class="parental-screen" hidden aria-labelledby="parental-title">
+            <div class="explorar-head">
+                <p class="section-kicker">CONFIGURAÇÃO ADMINISTRATIVA</p>
+                <h1 id="parental-title">Proteção parental <span class="heading-arrow">›</span></h1>
+            </div>
+            <p id="parental-status" class="parental-status" role="status" aria-live="polite"></p>
+            <section id="parental-setup" class="parental-panel" hidden aria-label="Criar PIN administrativo">
+                <h2>Defina o PIN administrativo</h2>
+                <p>Crie este PIN antes de entregar um perfil infantil. Use seis dígitos e não o compartilhe com a criança.</p>
+                <label for="parental-pin-new">Novo PIN</label>
+                <input id="parental-pin-new" class="focusable" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" />
+                <label for="parental-pin-confirm">Confirme o PIN</label>
+                <input id="parental-pin-confirm" class="focusable" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" />
+                <button class="action-button action-primary focusable" data-action="parental-create-pin">Criar PIN protegido</button>
+            </section>
+            <section id="parental-unlock" class="parental-panel" hidden aria-label="Desbloquear administração parental">
+                <h2>Administração bloqueada</h2>
+                <label for="parental-pin-entry">PIN administrativo de seis dígitos</label>
+                <input id="parental-pin-entry" class="focusable" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" />
+                <button class="action-button action-primary focusable" data-action="parental-unlock">Desbloquear por 3 minutos</button>
+            </section>
+            <section id="parental-admin" class="parental-panel" hidden aria-label="Configurações de proteção parental">
+                <h2>Bloqueio global</h2>
+                <label class="parental-option"><input id="parental-global-adult" type="checkbox" class="focusable" /> Bloquear conteúdo classificado como 18+ em todos os perfis</label>
+                <label class="parental-option"><input id="parental-global-unknown" type="checkbox" class="focusable" /> Também bloquear conteúdo sem classificação em todos os perfis</label>
+                <h2>Perfis e acesso a conteúdo adulto</h2>
+                <p>Selecione um perfil para consultar ou alterar as restrições individuais. As mudanças exigem o PIN administrativo.</p>
+                <div id="parental-profile-list" class="parental-profile-list" aria-label="Perfis cadastrados"></div>
+                <h2 id="parental-profile-title">Restrições do perfil</h2>
+                <label class="parental-option"><input id="parental-child-enabled" type="checkbox" class="focusable" /> Identificar este perfil como infantil e aplicar limite etário</label>
+                <label for="parental-max-age">Classificação máxima permitida</label>
+                <select id="parental-max-age" class="focusable">
+                    <option value="10">10 anos</option><option value="12" selected="selected">12 anos</option><option value="14">14 anos</option><option value="16">16 anos</option><option value="18">18 anos</option>
+                </select>
+                <label class="parental-option"><input id="parental-child-unknown" type="checkbox" class="focusable" checked="checked" /> Bloquear conteúdo sem classificação neste perfil</label>
+                <p>Classificações ausentes ou não reconhecidas são tratadas conforme as opções acima. IPTV ao vivo normalmente não informa classificação; ativar o bloqueio de itens sem classificação pode ocultar canais para o perfil infantil.</p>
+                <button class="action-button action-primary focusable" data-action="parental-save">Salvar proteções</button>
+                <button class="action-button action-secondary focusable" data-action="parental-lock">Bloquear administração agora</button>
+            </section>
+            <p class="parental-limitation">O PIN é armazenado como derivação PBKDF2 com sal no KeyManager. Isso protege as alterações dentro do aplicativo; não é controle parental do sistema da TV nem proteção contra alguém com acesso técnico ao dispositivo.</p>
+            <button class="action-button action-secondary focusable" data-action="voltar-configuracoes">‹ Voltar às configurações</button>
+        </main>
+
+        <!-- Etapa 6: pesquisa global com teclado virtual -->
+        <main id="tela-pesquisa" class="pesquisa-screen" hidden aria-labelledby="pesquisa-titulo">
+            <div class="explorar-head">
+                <p class="section-kicker">PESQUISA GLOBAL</p>
+                <h1 id="pesquisa-titulo">Buscar <span class="heading-arrow">›</span></h1>
+            </div>
+            <div class="pesquisa-linha">
+                <input id="inp-pesquisa" type="text" class="focusable" placeholder="Título, gênero, ator ou diretor…" readonly/>
+                <button class="action-button action-secondary focusable" data-action="limpar-pesquisa">Limpar</button>
+            </div>
+            <div class="teclado" id="teclado-virtual" aria-label="Teclado virtual"></div>
+            <div id="resultados-pesquisa" aria-live="polite"></div>
+        </main>
+
+        <main id="tela-iptv" class="iptv-screen" hidden aria-labelledby="iptv-titulo">
+            <div class="explorar-head">
+                <p class="section-kicker">CONEXÃO DO SEU PROVEDOR</p>
+                <h1 id="iptv-titulo">Configuração IPTV <span class="heading-arrow">›</span></h1>
+            </div>
+            <p class="iptv-seguranca">As credenciais são mantidas no repositório seguro do Tizen. Elas não são guardadas no localStorage nem enviadas a serviços intermediários. Prefira HTTPS: conexões HTTP não criptografam os dados em trânsito.</p>
+            <div class="iptv-modos" role="group" aria-label="Tipo de conexão">
+                <button class="iptv-modo focusable ativo" data-iptv-modo="xtream" aria-pressed="true">Xtream Codes</button>
+                <button class="iptv-modo focusable" data-iptv-modo="m3u" aria-pressed="false">Lista M3U</button>
+            </div>
+
+            <section id="iptv-form-xtream" class="iptv-form" aria-label="Configuração Xtream Codes">
+                <div class="iptv-campos">
+                    <div class="modal-campo"><label for="iptv-nome">Nome da conexão</label><input id="iptv-nome" class="focusable" type="text" maxlength="50" autocomplete="off" /></div>
+                    <div class="modal-campo"><label for="iptv-servidor">Endereço do servidor</label><input id="iptv-servidor" class="focusable" type="url" placeholder="https://servidor:porta" autocomplete="off" /></div>
+                    <div class="modal-campo"><label for="iptv-user-xtream">Usuário</label><input id="iptv-user-xtream" class="focusable" type="text" autocomplete="off" /></div>
+                    <div class="modal-campo"><label for="iptv-pass-xtream">Senha</label><input id="iptv-pass-xtream" class="focusable" type="password" autocomplete="new-password" /><button class="iptv-show-password focusable" data-password-target="iptv-pass-xtream" aria-pressed="false">Mostrar senha</button></div>
+                    <div class="modal-campo iptv-campo-largo"><label for="iptv-epg-xtream">URL XMLTV/EPG (opcional)</label><input id="iptv-epg-xtream" class="focusable" type="url" autocomplete="off" /></div>
+                </div>
+            </section>
+
+            <section id="iptv-form-m3u" class="iptv-form" aria-label="Configuração de lista M3U" hidden>
+                <div class="iptv-campos">
+                    <div class="modal-campo"><label for="iptv-nome-m3u">Nome da conexão</label><input id="iptv-nome-m3u" class="focusable" type="text" maxlength="50" autocomplete="off" /></div>
+                    <div class="modal-campo iptv-campo-largo"><label for="iptv-url-m3u">URL da lista M3U</label><input id="iptv-url-m3u" class="focusable" type="url" placeholder="https://.../playlist.m3u" autocomplete="off" /></div>
+                    <div class="modal-campo iptv-campo-largo"><label for="iptv-epg">URL do EPG (opcional)</label><input id="iptv-epg" class="focusable" type="url" autocomplete="off" /></div>
+                    <div class="modal-campo"><label for="iptv-user-m3u">Usuário (opcional)</label><input id="iptv-user-m3u" class="focusable" type="text" autocomplete="off" /></div>
+                    <div class="modal-campo"><label for="iptv-pass-m3u">Senha (opcional)</label><input id="iptv-pass-m3u" class="focusable" type="password" autocomplete="new-password" /><button class="iptv-show-password focusable" data-password-target="iptv-pass-m3u" aria-pressed="false">Mostrar senha</button></div>
+                </div>
+            </section>
+
+            <p id="iptv-status" class="iptv-status" role="status" aria-live="polite">Escolha um formato de conexão.</p>
+            <div class="iptv-acoes">
+                <button class="action-button action-primary focusable" data-action="conectar-iptv">Conectar</button>
+                <button class="action-button action-secondary focusable" data-action="salvar-iptv">Salvar configuração</button>
+                <button class="action-button action-secondary focusable" data-action="desconectar-iptv">Desconectar</button>
+                <button class="action-button action-secondary focusable" data-action="excluir-iptv">Excluir configuração</button>
+                <button class="action-button action-secondary focusable" data-action="remover-lista-iptv">Desconectar e remover lista</button>
+                <button class="action-button action-secondary focusable" data-action="voltar-inicio">‹ Voltar</button>
+            </div>
+            <div id="iptv-remover-confirmacao" class="iptv-confirmacao" hidden>
+                <p>Isso remove a lista local, a conexão protegida e os favoritos/histórico IPTV de todos os perfis. Perfis, temas e outros dados permanecem.</p>
+                <button class="action-button action-primary focusable" data-action="confirmar-remover-lista-iptv">Confirmar remoção</button>
+                <button class="action-button action-secondary focusable" data-action="cancelar-remover-lista-iptv">Cancelar</button>
+            </div>
+            <section class="iptv-importacao" aria-labelledby="iptv-importacao-titulo">
+                <h2 id="iptv-importacao-titulo">Lista importada</h2>
+                <p id="iptv-contagem" class="iptv-contagem">Nenhuma lista importada nesta sessão.</p>
+                <p id="iptv-epg-status" class="iptv-epg-status" aria-live="polite"></p>
+                <button class="action-button action-secondary focusable" data-iptv-filtro-favoritos>Mostrar favoritos do perfil</button>
+                <div id="iptv-categorias" class="iptv-categorias" aria-label="Categorias de canais"></div>
+                <div id="iptv-canais" class="iptv-canais" aria-label="Canais da categoria selecionada"></div>
+                <div id="iptv-catalogo-vod" class="iptv-catalogo-vod" aria-live="polite"></div>
+            </section>
+            <p class="iptv-aviso-player">A lista e a programação são recarregadas ao conectar. Favoritos e histórico guardam apenas identificadores por perfil; URLs de stream não são gravadas em localStorage.</p>
+        </main>
+
+        <main id="iptv-player" class="iptv-player" hidden aria-label="Reprodutor de TV ao vivo">
+            <object id="iptv-avplayer-object" class="iptv-avplayer-object" type="application/avplayer"></object>
+            <div class="player-overlay">
+                <div class="player-topline"><div><p id="player-kind" class="section-kicker">DELTAFLIX AO VIVO</p><h1 id="player-nome">Canal</h1><p id="player-epg" class="player-epg">Programação</p><p id="player-proximo" class="player-proximo"></p></div></div>
+                <p id="player-status" class="player-status" role="status" aria-live="polite">Preparando reprodução…</p>
+                <section class="player-subtitles" aria-label="Configurações de legenda">
+                    <label for="player-subtitle-track">Legendas internas</label>
+                    <select id="player-subtitle-track" class="focusable" aria-label="Selecionar idioma da legenda">
+                        <option value="">Desativadas</option>
+                    </select>
+                    <button class="action-button action-primary focusable" data-player-command="activate-subtitle">Ativar legenda</button>
+                    <button class="action-button action-secondary focusable" data-player-command="deactivate-subtitle">Desativar legenda</button>
+                    <label for="player-subtitle-url">Legenda externa (URL autorizada)</label>
+                    <input id="player-subtitle-url" class="focusable" type="url" maxlength="2048" autocomplete="off" placeholder="URL HTTPS de arquivo SAMI ou TTML" />
+                    <button class="action-button action-secondary focusable" data-player-command="load-subtitle">Carregar legenda externa</button>
+                    <div class="player-subtitle-sync">
+                        <span id="player-subtitle-delay">Sincronia: 0 ms</span>
+                        <button class="action-button action-secondary focusable" data-player-command="subtitle-delay-minus" aria-label="Antecipar legenda">− 500 ms</button>
+                        <button class="action-button action-secondary focusable" data-player-command="subtitle-delay-plus" aria-label="Atrasar legenda">+ 500 ms</button>
+                    </div>
+                    <p id="player-subtitle-status" role="status" aria-live="polite">Legendas não ativadas.</p>
+                </section>
+                <div class="player-controls">
+                    <button class="action-button action-secondary focusable" data-player-command="previous" aria-label="Canal anterior">‹ Canal anterior</button>
+                    <button id="player-pause" class="action-button action-secondary focusable" data-player-command="pause-toggle">Pausar</button>
+                    <button class="action-button action-secondary focusable" data-player-command="next" aria-label="Próximo canal">Próximo canal ›</button>
+                    <button id="player-back" class="action-button action-primary focusable" data-player-command="back">Voltar à lista</button>
+                </div>
+            </div>
+        </main>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <!-- Etapa 5: seleção de perfis -->
+        <main id="tela-perfis" class="perfis-screen" hidden aria-labelledby="perfis-titulo">
+            <div class="perfis-head">
+                <p class="section-kicker">QUEM ESTÁ ASSISTINDO?</p>
+                <h1 id="perfis-titulo">Perfis <span class="heading-arrow">›</span></h1>
+            </div>
+            <div class="perfis-grid" id="perfis-grid"></div>
+            <button class="action-button action-secondary focusable" id="btn-trocar-perfil" data-action="trocar-perfil" hidden>Trocar de perfil</button>
+        </main>
+
+        <!-- Etapa 5: modal criar/editar perfil -->
+        <div id="modal-perfil" class="modal-fundo" hidden>
+            <div class="modal">
+                <h2 id="modal-perfil-titulo">Adicionar perfil</h2>
+                <div class="modal-campo">
+                    <label for="inp-nome">Nome do perfil</label>
+                    <input id="inp-nome" type="text" class="focusable" maxlength="24" value=""/>
+                </div>
+                <p class="modal-rotulo">Avatar</p>
+                <div class="avatar-grade" id="grade-avatares"></div>
+                <p class="modal-rotulo">Tema visual (com pré-visualização)</p>
+                <div class="tema-grade" id="grade-temas"></div>
+                <div class="modal-acoes">
+                    <button class="action-button action-primary focusable" id="btn-salvar-perfil" data-action="salvar-perfil">Salvar</button>
+                    <button class="action-button action-secondary focusable" data-action="fechar-modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Etapa 5: confirmação de exclusão -->
+        <div id="modal-excluir" class="modal-fundo" hidden>
+            <div class="modal modal-pequeno">
+                <h2>Excluir perfil</h2>
+                <p id="modal-excluir-texto" class="modal-texto">—</p>
+                <div class="modal-acoes">
+                    <button class="action-button action-primary focusable" id="btn-confirmar-exclusao" data-action="confirmar-exclusao">Excluir</button>
+                    <button class="action-button action-secondary focusable" data-action="fechar-modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

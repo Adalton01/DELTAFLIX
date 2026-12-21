@@ -6,6 +6,9 @@
 
   var CHAVE = "deltaflix.dados.v1";
   var dados = null;
+  var storageRecoveryRequired = false;
+  var storageRecoveryCopyAvailable = false;
+  var storageWriteFailed = false;
 
   /* Avatares vetoriais locais: não dependem das fontes emoji da televisão. */
 
@@ -121,8 +124,9 @@
     if (dados) {
       return dados;
     }
+    var bruto = null;
     try {
-      var bruto = global.localStorage.getItem(CHAVE);
+      bruto = global.localStorage.getItem(CHAVE);
       if (bruto) {
         dados = JSON.parse(bruto);
         if (!dados || !dados.perfis || !dados.perfis.length) {
@@ -133,26 +137,34 @@
         salvar();
       }
     } catch (e) {
-      /* Proteção contra perda de dados: recria estrutura sem apagar o bruto. */
+      /* Guarda o conteúdo bruto e impede que o estado vazio o sobrescreva. */
       try {
-        global.localStorage.setItem(CHAVE + ".backupErro", String(e));
+        if (bruto !== null) { global.localStorage.setItem(CHAVE + ".backupErro", bruto); storageRecoveryCopyAvailable = true; }
       } catch (e2) {
         /* ignore */
       }
       dados = dadosIniciais();
-      salvar();
+      storageRecoveryRequired = bruto !== null;
+      if (!storageRecoveryRequired) { salvar(); }
     }
     return dados;
   }
 
   function salvar() {
+    if (storageRecoveryRequired) { return false; }
     try {
       global.localStorage.setItem(CHAVE, JSON.stringify(dados));
+      storageWriteFailed = false;
       return true;
     } catch (e) {
       /* Armazenamento cheio ou indisponível: mantém em memória. */
+      storageWriteFailed = true;
       return false;
     }
+  }
+
+  function estadoPersistencia() {
+    return { recoveryRequired: storageRecoveryRequired, recoveryCopyAvailable: storageRecoveryCopyAvailable, writeFailed: storageWriteFailed };
   }
 
   /* ---------- API de perfis ---------- */
@@ -336,5 +348,6 @@
     salvar: salvar,
     carregarGarantido: carregar,
     novoId: novoId,
+    estadoPersistencia: estadoPersistencia,
   };
 })(window);

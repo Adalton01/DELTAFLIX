@@ -62,7 +62,7 @@
             (c.generos || []).join(" "),
             (c.atores || []).join(" "),
             c.diretor || "",
-          ].join(" "),
+          ].join(" ")
         );
         if (texto.indexOf(t) === -1) {
           continue;

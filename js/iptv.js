@@ -11,6 +11,11 @@
   var categoriaAtual = null;
   var paginaCanais = 0;
   var somenteFavoritos = false;
+  var catalogoTipo = "filmes";
+  var generoCatalogo = "todos";
+  var categoriaCatalogo = "todas";
+  var catalogoPagina = 0;
+  var detalheAtual = null;
   var sequenciaConexao = 0;
   var conexaoAtiva = false;
   var requisicoesAbertas = [];
@@ -99,7 +104,13 @@
   }
 
   function abrir() {
-    if (resultadoAtual) { renderResultado(resultadoAtual); }
+    /* A tela de configuração mostra apenas o estado da conexão; os conteúdos
+     * são navegados na interface principal (Início), não aqui. */
+    var importacaoEl = elemento("iptv-importacao-secao");
+    texto("iptv-contagem", resumoConexao());
+    if (importacaoEl) {
+      importacaoEl.hidden = !resultadoAtual;
+    }
     elemento("iptv-pass-xtream").type = "password";
     elemento("iptv-pass-m3u").type = "password";
     var botoesSenha = document.querySelectorAll("[data-password-target]");
@@ -241,17 +252,17 @@
         JSON.stringify(config),
         null,
         function () {
-          var anterior = aliasAtual;
           aliasAtual = nomeAlias;
           try { global.localStorage.removeItem(CHAVE_DESCONEXAO); } catch (e0) { /* Credencial protegida permanece salva. */ }
-          if (anterior && anterior !== nomeAlias) {
-            try {
-              global.tizen.keymanager.removeData({ name: anterior });
-            } catch (e1) {
-              /* A versão nova já está salva; aliases antigos não são exibidos. */
+          var aliases = obterAliases();
+          var falhaLimpeza = false;
+          for (var i = 0; i < aliases.length; i += 1) {
+            if (aliases[i].name !== nomeAlias) {
+              try { global.tizen.keymanager.removeData({ name: aliases[i].name }); }
+              catch (e1) { falhaLimpeza = true; }
             }
           }
-          status("Configuração salva no repositório seguro deste dispositivo.", false);
+          status(falhaLimpeza ? "Configuração nova salva; não foi possível remover todas as configurações antigas do KeyManager." : "Configuração salva no repositório seguro. Uma única conexão fica ativa.", falhaLimpeza);
         },
         function () {
           status("O Tizen não conseguiu salvar a configuração no repositório seguro.", true);
@@ -426,33 +437,38 @@
         callback("O servidor não validou essa conta Xtream Codes.");
         return;
       }
-      var categorias = null;
-      var canais = null;
-      var falha = false;
-      function finalizar() {
-        if (categorias === null || canais === null) {
-          return;
-        }
-        if (falha) {
-          callback("A conta respondeu, mas não foi possível importar categorias e canais ao vivo.");
-          return;
-        }
-        callback(null, organizarXtream(categorias, canais, base, config));
-      }
-      solicitar(urlXtream(base, config.usuario, config.senha, "get_live_categories"), null, function (errCat, bodyCat) {
-        try { categorias = errCat ? [] : JSON.parse(bodyCat); } catch (e1) { categorias = []; }
-        if (errCat || Object.prototype.toString.call(categorias) !== "[object Array]") { falha = true; categorias = []; }
-        finalizar();
-      });
-      solicitar(urlXtream(base, config.usuario, config.senha, "get_live_streams"), null, function (errCanais, bodyCanais) {
-        try { canais = errCanais ? [] : JSON.parse(bodyCanais); } catch (e2) { canais = []; }
-        if (errCanais || Object.prototype.toString.call(canais) !== "[object Array]") { falha = true; canais = []; }
-        finalizar();
+      var respostas = {};
+      var endpoints = [
+        ["categorias", "get_live_categories", true], ["canais", "get_live_streams", true],
+        ["categoriasFilmes", "get_vod_categories", false], ["filmes", "get_vod_streams", false],
+        ["categoriasSeries", "get_series_categories", false], ["series", "get_series", false]
+      ];
+      var pendentes = endpoints.length;
+      endpoints.forEach(function (endpoint) {
+        solicitar(urlXtream(base, config.usuario, config.senha, endpoint[1]), null, function (err, body) {
+          var valor = [];
+          if (!err) { try { valor = JSON.parse(body); } catch (e1) { valor = []; } }
+          if (Object.prototype.toString.call(valor) !== "[object Array]") { valor = []; }
+          respostas[endpoint[0]] = valor;
+          respostas[endpoint[0] + "Falha"] = !!err || Object.prototype.toString.call(valor) !== "[object Array]";
+          pendentes -= 1;
+          if (pendentes) { return; }
+          if (respostas.canaisFalha || respostas.categoriasFalha) {
+            callback("A conta respondeu, mas não foi possível importar a TV ao vivo. Filmes/séries só são fornecidos por Xtream e podem não estar disponíveis nesta conta.");
+            return;
+          }
+          var resultado = organizarXtream(respostas.categorias, respostas.canais, base, config, respostas);
+          resultado.falhasCatalogo = {
+            filmes: respostas.filmesFalha || respostas.categoriasFilmesFalha,
+            series: respostas.seriesFalha || respostas.categoriasSeriesFalha
+          };
+          callback(null, resultado);
+        });
       });
     });
   }
 
-  function organizarXtream(categorias, canais, base, config) {
+  function organizarXtream(categorias, canais, base, config, vod) {
     var grupos = {};
     var lista = [];
     var i;
@@ -493,12 +509,49 @@
         saida.push(grupos[chave]);
       }
     }
+    vod = vod || {};
+    var filmes = organizarVod(vod.categoriasFilmes || [], vod.filmes || [], base, config, "filme");
+    var series = organizarVod(vod.categoriasSeries || [], vod.series || [], base, config, "serie");
     return {
       tipo: "xtream", categorias: saida, canais: lista, nome: config.nome,
-      sourceKey: hashLocal(base + "\n" + config.nome),
+      filmes: filmes, series: series,
+      sourceKey: hashLocal(base + "\n" + config.nome + "\n" + config.usuario),
       epgUrl: config.epg || base + "/xmltv.php?username=" + encodeURIComponent(config.usuario) + "&password=" + encodeURIComponent(config.senha),
       epgHeaders: null,
     };
+  }
+
+  function organizarVod(categorias, itens, base, config, tipo) {
+    var nomes = {};
+    var i;
+    for (i = 0; i < categorias.length; i += 1) {
+      nomes[String(categorias[i].category_id)] = categorias[i].category_name || "Sem categoria";
+    }
+    var saida = [];
+    for (i = 0; i < itens.length; i += 1) {
+      var bruto = itens[i] || {};
+      var id = String(tipo === "filme" ? bruto.stream_id || "" : bruto.series_id || "");
+      if (!id) { continue; }
+      var categoriaId = String(bruto.category_id || "sem-categoria");
+      var meta = bruto.info || {};
+      var extensao = String(bruto.container_extension || "").replace(/[^a-z0-9]/gi, "");
+      var poster = String(tipo === "filme" ? meta.cover_big || bruto.stream_icon || "" : bruto.cover || "");
+      if (!/^https?:\/\//i.test(poster)) { poster = ""; }
+      var addedText = String(bruto.added || "");
+      var ts = /^\d{9,13}$/.test(addedText) ? parseInt(addedText, 10) : 0;
+      saida.push({
+        id: id, tipo: tipo, nome: String(bruto.name || "Título sem nome"),
+        categoriaId: categoriaId, categoria: nomes[categoriaId] || "Sem categoria",
+        poster: poster,
+        sinopse: String(meta.plot || bruto.plot || ""), genero: String(meta.genre || bruto.genre || ""),
+        ano: String(meta.releaseDate || meta.releasedate || bruto.releaseDate || "").match(/\b(?:19|20)\d{2}\b/) ? String(meta.releaseDate || meta.releasedate || bruto.releaseDate).match(/\b(?:19|20)\d{2}\b/)[0] : "",
+        classificacao: String(meta.mpaa_rating || meta.age_rating || bruto.mpaa_rating || ""), nota: String(meta.rating || bruto.rating || ""), duracao: String(meta.duration || ""),
+        adicionado: isFinite(ts) && ts > 0 ? (ts > 1000000000000 ? ts : ts * 1000) : 0,
+        extensao: extensao,
+        idFavorito: id, url: tipo === "filme" ? base + "/movie/" + encodeURIComponent(config.usuario) + "/" + encodeURIComponent(config.senha) + "/" + encodeURIComponent(id) + (extensao ? "." + extensao : "") : ""
+      });
+    }
+    return saida;
   }
 
   function atributoExtinf(linha, chave) {
@@ -556,6 +609,15 @@
     return { tipo: "m3u", categorias: categorias, canais: canais, nome: nomeLista || "Lista M3U", sourceKey: "m3u-" + hashLocal(nomeLista || ""), epgUrl: "", epgHeaders: null };
   }
 
+  function resumoConexao() {
+    if (!resultadoAtual) {
+      return "Nenhuma lista importada nesta sessão.";
+    }
+    var total = resultadoAtual.canais.length;
+    var vod = resultadoAtual.tipo === "xtream" ? (" · " + (resultadoAtual.filmes || []).length + " filmes · " + (resultadoAtual.series || []).length + " séries") : "";
+    return "Conectado com sucesso. " + total + " canais em " + resultadoAtual.categorias.length + " categorias" + vod + ". Conteúdos disponíveis na tela Início.";
+  }
+
   function conectar() {
     var config = lerFormulario();
     var erro = validar(config);
@@ -606,7 +668,7 @@
       resultado.epgUrl = config.epg || "";
       var source = document.createElement("a");
       source.href = config.url;
-      resultado.sourceKey = "m3u-" + hashLocal(source.hostname + ":" + source.port + "\n" + config.nome);
+      resultado.sourceKey = "m3u-" + hashLocal(source.hostname + ":" + source.port + "\n" + config.nome + "\n" + config.usuario);
       if (config.usuario || config.senha) {
         try {
           resultado.epgHeaders = {
@@ -621,15 +683,37 @@
   }
 
   function concluirImportacao(resultado) {
+    if (resultado.falhasCatalogo && (resultado.falhasCatalogo.filmes || resultado.falhasCatalogo.series)) {
+      try {
+        var anteriorBruto = global.localStorage.getItem(CHAVE_CATALOGO);
+        var anterior = anteriorBruto ? JSON.parse(anteriorBruto) : null;
+        if (anterior && anterior.sourceKey === resultado.sourceKey) {
+          if (resultado.falhasCatalogo.filmes) { resultado.filmes = anterior.filmes || []; }
+          if (resultado.falhasCatalogo.series) { resultado.series = anterior.series || []; }
+        }
+      } catch (e0) { /* Cache anterior inválido não interrompe uma nova importação válida. */ }
+    }
     if (!resultado.epg || !Object.keys(resultado.epg).length) {
       resultado.epg = agendaCachePara(resultado);
     }
     resultadoAtual = resultado;
     categoriaAtual = resultado.categorias.length ? resultado.categorias[0].id : null;
-    renderResultado(resultado);
     var salvo = salvarCatalogoLocal(resultado);
-    status("Conexão válida. " + resultado.canais.length + " canais em " + resultado.categorias.length + " categorias." + (salvo ? " Lista local atualizada." : " Não foi possível atualizar o cache local; a lista anterior foi mantida."), !salvo);
+    var importacaoEl = elemento("iptv-importacao-secao");
+    if (importacaoEl) { importacaoEl.hidden = false; }
+    texto("iptv-contagem", resumoConexao());
+    var contagemVod = resultado.tipo === "xtream" ? " " + (resultado.filmes || []).length + " filmes e " + (resultado.series || []).length + " séries importados." : " M3U disponibiliza os itens entregues pela playlist; não foi informado um catálogo VOD separado.";
+    var falhaVod = resultado.falhasCatalogo && (resultado.falhasCatalogo.filmes || resultado.falhasCatalogo.series);
+    status("Conectado com sucesso. " + resultado.canais.length + " canais em " + resultado.categorias.length + " categorias." + contagemVod + (falhaVod ? " Alguns endpoints de filmes/séries não responderam." : "") + (salvo ? " Catálogo local atualizado." : " Não foi possível atualizar o cache local; a lista anterior foi mantida."), !salvo);
+    atualizarHomeIptv();
     carregarEPG(resultado);
+  }
+
+  /* Notifica o shell (main.js) para re-renderizar a interface principal com o catálogo da lista. */
+  function atualizarHomeIptv() {
+    if (global.DeltaflixShell && global.DeltaflixShell.recarregarCatalogoIptv) {
+      global.DeltaflixShell.recarregarCatalogoIptv();
+    }
   }
 
   function agendaCachePara(resultado) {
@@ -659,7 +743,7 @@
   }
 
   function salvarCatalogoLocal(resultado) {
-    var dados = { versao: 1, tipo: resultado.tipo, nome: resultado.nome, sourceKey: resultado.sourceKey || "", salvoEm: new Date().getTime(), categorias: [], canais: [], epg: {} };
+    var dados = { versao: 1, tipo: resultado.tipo, nome: resultado.nome, sourceKey: resultado.sourceKey || "", salvoEm: new Date().getTime(), categorias: [], canais: [], filmes: [], series: [], epg: {} };
     var i;
     var idsAtuais = {};
     for (i = 0; i < resultado.canais.length; i += 1) {
@@ -673,6 +757,16 @@
       for (var j = 0; j < cat.canais.length; j += 1) { ids.push(String(cat.canais[j].id)); }
       dados.categorias.push({ id: String(cat.id), nome: String(cat.nome || "Sem categoria"), channelIds: ids });
     }
+    function salvarItens(lista, destino) {
+      for (var n = 0; lista && n < lista.length; n += 1) {
+        var item = lista[n];
+        var salvo = { id: String(item.id), tipo: item.tipo, nome: String(item.nome || "Título sem nome"), categoriaId: String(item.categoriaId || "sem-categoria"), categoria: String(item.categoria || "Sem categoria"), poster: String(item.poster || ""), sinopse: String(item.sinopse || ""), genero: String(item.genero || ""), ano: String(item.ano || ""), classificacao: String(item.classificacao || ""), nota: String(item.nota || ""), duracao: String(item.duracao || ""), adicionado: Number(item.adicionado) || 0, extensao: item.extensao || "" };
+        if (item.episodios) { salvo.episodios = item.episodios.map(function (ep) { return { id: ep.id, temporada: ep.temporada, episodio: ep.episodio, nome: ep.nome, sinopse: ep.sinopse || "", classificacao: ep.classificacao || "", extensao: ep.extensao || "" }; }); }
+        destino.push(salvo);
+      }
+    }
+    salvarItens(resultado.filmes, dados.filmes);
+    salvarItens(resultado.series, dados.series);
     var agendaResultado = resultado.epg || {};
     var temAgenda = false;
     for (var agendaAtualId in agendaResultado) {
@@ -747,11 +841,13 @@
           }
         }
       }
-      resultadoAtual = { tipo: dados.tipo || "m3u", nome: dados.nome || "Lista salva", sourceKey: dados.sourceKey || "", canais: canais, categorias: categorias, epg: agendaSalva };
+      resultadoAtual = { tipo: dados.tipo || "m3u", nome: dados.nome || "Lista salva", sourceKey: dados.sourceKey || "", canais: canais, categorias: categorias, filmes: dados.filmes || [], series: dados.series || [], epg: agendaSalva };
       categoriaAtual = categorias.length ? categorias[0].id : null;
-      renderResultado(resultadoAtual);
-      texto("iptv-contagem", canais.length + " canais · " + categorias.length + " categorias · lista local");
+      texto("iptv-contagem", resumoConexao());
       texto("iptv-status", "Lista local restaurada. Reprodução disponível após reconectar.");
+      if (global.DeltaflixShell && global.DeltaflixShell.recarregarCatalogoIptv) {
+        global.DeltaflixShell.recarregarCatalogoIptv();
+      }
       return true;
     } catch (e) { return false; }
   }
@@ -781,7 +877,7 @@
 
   function favoritoKey(canal) {
     var id = canal.favoriteStableId || canal.tvgId || canal.epgId || canal.id;
-    return String(resultadoAtual ? resultadoAtual.tipo : "iptv") + ":" + String(id);
+    return String(canal.tipo || (resultadoAtual ? resultadoAtual.tipo : "iptv")) + ":" + String(id);
   }
 
   function dadosFavoritos() {
@@ -810,12 +906,27 @@
     canaisEl.innerHTML = "";
     if (!resultado) {
       texto("iptv-contagem", "Nenhuma lista importada nesta sessão.");
+      var catalogoEl = elemento("iptv-catalogo-vod");
+      if (catalogoEl) { catalogoEl.innerHTML = ""; }
+      detalheAtual = null;
       return;
     }
-    texto("iptv-contagem", resultado.canais.length + " canais · " + resultado.categorias.length + " categorias · " + resultado.nome);
+    var parental = global.DeltaflixParental;
+    var categoriasVisiveis = [];
+    var totalCanaisVisiveis = 0;
+    for (var ci = 0; ci < resultado.categorias.length; ci += 1) {
+      var catFonte = resultado.categorias[ci];
+      var canaisPermitidos = parental ? parental.filter(catFonte.canais || []) : (catFonte.canais || []).slice(0);
+      if (canaisPermitidos.length) {
+        categoriasVisiveis.push({ id: catFonte.id, nome: catFonte.nome, canais: canaisPermitidos });
+        totalCanaisVisiveis += canaisPermitidos.length;
+      }
+    }
+    texto("iptv-contagem", totalCanaisVisiveis + " canais · " + categoriasVisiveis.length + " categorias · " + resultado.nome);
+    renderCatalogo(resultado);
     var favoritas = dadosFavoritos();
-    for (var i = 0; i < resultado.categorias.length; i += 1) {
-      var cat = resultado.categorias[i];
+    for (var i = 0; i < categoriasVisiveis.length; i += 1) {
+      var cat = categoriasVisiveis[i];
       var botao = document.createElement("button");
       botao.className = "iptv-categoria focusable" + (cat.id === categoriaAtual ? " ativo" : "");
       botao.setAttribute("data-iptv-categoria", cat.id);
@@ -824,9 +935,9 @@
       categoriasEl.appendChild(botao);
     }
     var escolhida = null;
-    for (i = 0; i < resultado.categorias.length; i += 1) {
-      if (resultado.categorias[i].id === categoriaAtual) {
-        escolhida = resultado.categorias[i];
+    for (i = 0; i < categoriasVisiveis.length; i += 1) {
+      if (categoriasVisiveis[i].id === categoriaAtual) {
+        escolhida = categoriasVisiveis[i];
         break;
       }
     }
@@ -879,6 +990,270 @@
     }
   }
 
+  function classificarGeneros(item) {
+    var termos = String(item.genero || "").toLowerCase();
+    var grupos = [["Ação", /action|a[cç][aã]o/], ["Aventura", /adventure|aventura/], ["Animação", /animation|anima[cç][aã]o|cartoon/], ["Comédia", /comedy|com[eé]dia/], ["Documentário", /documentary|document[aá]rio/], ["Drama", /drama/], ["Ficção científica", /science fiction|sci.?fi|fic[cç][aã]o cient[ií]fica/], ["Romance", /romance|romantic/], ["Suspense", /thriller|suspense/], ["Terror", /horror|terror/]];
+    var encontrados = [];
+    for (var i = 0; i < grupos.length; i += 1) { if (grupos[i][1].test(termos)) { encontrados.push(grupos[i][0]); } }
+    if (!encontrados.length) { encontrados.push(termos ? "Outros gêneros identificados" : "Gênero não informado"); }
+    return encontrados;
+  }
+  function classificarGenero(item) { return classificarGeneros(item)[0]; }
+  function imagemHttp(valor) { valor = String(valor || ""); return /^https?:\/\//i.test(valor) ? valor : ""; }
+
+  function renderCatalogo(resultado) {
+    var area = elemento("iptv-catalogo-vod");
+    if (!area) { return; }
+    area.innerHTML = "";
+    var dadosOriginais = catalogoTipo === "series" ? (resultado.series || []) : (resultado.filmes || []);
+    var dados = global.DeltaflixParental ? global.DeltaflixParental.filter(dadosOriginais) : dadosOriginais.slice(0);
+    if (generoCatalogo === "lancamentos") { dados.sort(function (a, b) { return (Number(b.adicionado) || 0) - (Number(a.adicionado) || 0); }); }
+    var titulo = document.createElement("h2");
+    titulo.textContent = catalogoTipo === "series" ? "Séries da lista" : "Filmes da lista";
+    area.appendChild(titulo);
+    var tabs = document.createElement("div");
+    tabs.className = "iptv-vod-tabs";
+    [["filmes", "Filmes", resultado.filmes || []], ["series", "Séries", resultado.series || []]].forEach(function (tab) {
+      var button = document.createElement("button");
+      button.className = "action-button action-secondary focusable";
+      button.setAttribute("data-vod-tipo", tab[0]);
+      button.setAttribute("aria-pressed", catalogoTipo === tab[0] ? "true" : "false");
+      button.textContent = tab[1] + " (" + tab[2].length + ")";
+      tabs.appendChild(button);
+    });
+    area.appendChild(tabs);
+    var genres = {};
+    var sourceCategories = {};
+    for (var g = 0; g < dados.length; g += 1) { var gList = classificarGeneros(dados[g]); for (var gi = 0; gi < gList.length; gi += 1) { genres[gList[gi]] = true; } sourceCategories[String(dados[g].categoria || "Sem categoria")] = true; }
+    var genreList = document.createElement("div");
+    genreList.className = "iptv-vod-tabs";
+    var genKeys = ["todos", "lancamentos"];
+    for (var genre in genres) { if (Object.prototype.hasOwnProperty.call(genres, genre)) { genKeys.push(genre); } }
+    genKeys.forEach(function (genre) {
+      var button = document.createElement("button");
+      button.className = "iptv-categoria focusable" + (generoCatalogo === genre ? " ativo" : "");
+      button.setAttribute("data-vod-genero", genre);
+      button.textContent = genre === "todos" ? "Todos os gêneros" : (genre === "lancamentos" ? "Lançamentos" : genre);
+      genreList.appendChild(button);
+    });
+    area.appendChild(genreList);
+    var categoryList = document.createElement("div"); categoryList.className = "iptv-vod-tabs";
+    var categoryAll = document.createElement("button"); categoryAll.className = "iptv-categoria focusable" + (categoriaCatalogo === "todas" ? " ativo" : ""); categoryAll.setAttribute("data-vod-categoria", "todas"); categoryAll.textContent = "Todas as categorias"; categoryList.appendChild(categoryAll);
+    for (var categoryName in sourceCategories) {
+      if (Object.prototype.hasOwnProperty.call(sourceCategories, categoryName)) {
+        var categoryButton = document.createElement("button"); categoryButton.className = "iptv-categoria focusable" + (categoriaCatalogo === categoryName ? " ativo" : ""); categoryButton.setAttribute("data-vod-categoria", categoryName); categoryButton.textContent = categoryName; categoryList.appendChild(categoryButton);
+      }
+    }
+    area.appendChild(categoryList);
+    var grid = document.createElement("div");
+    grid.className = "iptv-vod-grid";
+    var filtrados = [];
+    for (var f = 0; f < dados.length; f += 1) {
+      if (generoCatalogo === "lancamentos" && (!dados[f].adicionado || new Date().getTime() - dados[f].adicionado > 180 * 86400000)) { continue; }
+      if (generoCatalogo !== "todos" && generoCatalogo !== "lancamentos" && classificarGeneros(dados[f]).indexOf(generoCatalogo) < 0) { continue; }
+      if (categoriaCatalogo !== "todas" && String(dados[f].categoria || "Sem categoria") !== categoriaCatalogo) { continue; }
+      filtrados.push(dados[f]);
+    }
+    dados = filtrados;
+    var inicioCatalogo = catalogoPagina * 60;
+    var limiteCatalogo = Math.min(dados.length, inicioCatalogo + 60);
+    var contagem = 0;
+    for (var i = inicioCatalogo; i < limiteCatalogo; i += 1) {
+      var cartao = document.createElement("div");
+      cartao.className = "iptv-vod-card-wrap";
+      var card = document.createElement("button");
+      card.className = "iptv-vod-card focusable";
+      card.setAttribute("data-vod-item", dados[i].id);
+      card.setAttribute("aria-label", dados[i].nome + (dados[i].ano ? ", " + dados[i].ano : ""));
+      if (dados[i].poster) {
+        var img = document.createElement("img");
+        img.src = dados[i].poster;
+        img.alt = "Capa de " + dados[i].nome;
+        img.onerror = function () { this.hidden = true; };
+        card.appendChild(img);
+      } else {
+        var semCapa = document.createElement("span");
+        semCapa.className = "iptv-vod-sem-capa";
+        semCapa.textContent = "Capa indisponível";
+        card.appendChild(semCapa);
+      }
+      var nome = document.createElement("span");
+      nome.className = "iptv-vod-title";
+      nome.textContent = dados[i].nome;
+      card.appendChild(nome);
+      var categoria = document.createElement("span");
+      categoria.className = "iptv-vod-meta";
+      categoria.textContent = [dados[i].ano, classificarGeneros(dados[i]).join(", "), dados[i].categoria].filter(Boolean).join(" · ");
+      card.appendChild(categoria);
+      cartao.appendChild(card);
+      var fav = document.createElement("button");
+      var favoritados = dadosFavoritos();
+      var favOn = favoritados.indexOf(favoritoKey(dados[i])) >= 0;
+      fav.className = "iptv-favorito focusable";
+      fav.setAttribute("data-vod-favorito", dados[i].id);
+      fav.setAttribute("aria-pressed", favOn ? "true" : "false");
+      fav.setAttribute("aria-label", favOn ? "Remover dos favoritos deste perfil" : "Adicionar aos favoritos deste perfil");
+      fav.textContent = favOn ? "★ Favorito" : "☆ Favorito";
+      cartao.appendChild(fav);
+      grid.appendChild(cartao);
+      contagem += 1;
+    }
+    area.appendChild(grid);
+    if (dados.length > 60) {
+      var pageControls = document.createElement("div"); pageControls.className = "iptv-vod-tabs";
+      var prev = document.createElement("button"); prev.className = "action-button action-secondary focusable"; prev.setAttribute("data-vod-page", "previous"); prev.disabled = catalogoPagina === 0; prev.textContent = "‹ Anterior"; pageControls.appendChild(prev);
+      var pageText = document.createElement("span"); pageText.textContent = "Página " + (catalogoPagina + 1) + " de " + Math.ceil(dados.length / 60); pageControls.appendChild(pageText);
+      var next = document.createElement("button"); next.className = "action-button action-secondary focusable"; next.setAttribute("data-vod-page", "next"); next.disabled = limiteCatalogo >= dados.length; next.textContent = "Próxima ›"; pageControls.appendChild(next);
+      area.appendChild(pageControls);
+    }
+    if (!dados.length) {
+      var empty = document.createElement("p");
+      empty.className = "iptv-vod-vazio";
+      empty.textContent = resultado.tipo === "m3u" ? "Esta lista M3U contém canais ao vivo; ela não fornece um catálogo separado de filmes ou séries." : "A fonte não forneceu itens nesta categoria.";
+      area.appendChild(empty);
+    }
+    renderDetalhe(area);
+  }
+
+  function renderDetalhe(area) {
+    var box = document.createElement("section");
+    box.className = "iptv-vod-detail";
+    if (!detalheAtual) { box.hidden = true; area.appendChild(box); return; }
+    box.hidden = false;
+    var heading = document.createElement("h2"); heading.textContent = detalheAtual.nome; box.appendChild(heading);
+    if (detalheAtual.poster) { var capa = document.createElement("img"); capa.className = "iptv-vod-detail-poster"; capa.src = detalheAtual.poster; capa.alt = "Capa de " + detalheAtual.nome; capa.onerror = function () { this.hidden = true; }; box.appendChild(capa); }
+    var fields = [["Sinopse", detalheAtual.sinopse], ["Ano", detalheAtual.ano], ["Gênero informado pela fonte", detalheAtual.genero], ["Classificação indicativa", detalheAtual.classificacao], ["Nota informada pela fonte", detalheAtual.nota], ["Duração", detalheAtual.duracao], ["Categoria da fonte", detalheAtual.categoria]];
+    for (var i = 0; i < fields.length; i += 1) { if (fields[i][1]) { var p = document.createElement("p"); p.textContent = fields[i][0] + ": " + fields[i][1]; box.appendChild(p); } }
+    if (!detalheAtual.sinopse && !detalheAtual.ano && !detalheAtual.genero && !detalheAtual.classificacao && !detalheAtual.nota) { var absent = document.createElement("p"); absent.textContent = "A fonte não forneceu sinopse, ano, gênero ou classificação para este título."; box.appendChild(absent); }
+    if (detalheAtual.tipo === "filme") {
+      var play = document.createElement("button"); play.className = "action-button action-primary focusable"; play.setAttribute("data-vod-play", detalheAtual.id); var rotuloRetomar = rotuloRetomada(detalheAtual); play.textContent = rotuloRetomar ? "Retomar" : "Reproduzir filme"; play.disabled = !detalheAtual.url; box.appendChild(play);
+      if (rotuloRetomar) { var info = document.createElement("p"); info.className = "iptv-retomada-info"; info.textContent = "Progresso salvo: " + rotuloRetomar; box.appendChild(info); }
+    } else {
+      var episodes = detalheAtual.episodios || [];
+      var visibleEpisodeCount = 0;
+      for (i = 0; i < episodes.length; i += 1) {
+        var episode = episodes[i];
+        var episodeForPolicy = { classificacao: episode.classificacao || detalheAtual.classificacao || "" };
+        if (global.DeltaflixParental && global.DeltaflixParental.isBlocked(episodeForPolicy)) { continue; }
+        visibleEpisodeCount += 1;
+        var ep = document.createElement("button"); ep.className = "action-button action-secondary focusable iptv-episode"; ep.setAttribute("data-vod-episode", String(i)); ep.textContent = "Temporada " + (episode.temporada || "—") + " · Episódio " + (episode.episodio || "—") + " · " + (episode.nome || "Título não informado") + (episode.sinopse ? " — " + episode.sinopse : ""); ep.disabled = !episode.url; box.appendChild(ep);
+        /* Progresso por episódio: concluído (ícone verde) ou ponto de retomada. */
+        var progEp = progressoDe(String(detalheAtual.id) + ":" + episode.id);
+        if (progEp) {
+          var rotulo = document.createElement("span");
+          rotulo.className = progEp.concluido ? "iptv-episode-concluido" : "iptv-episode-retomada";
+          rotulo.textContent = progEp.concluido ? "✔ Concluído" : (progEp.posicao > 30 ? "Retomar em " + Math.floor(progEp.posicao / 60) + ":" + ("0" + (progEp.posicao % 60)).slice(-2) : "");
+          if (rotulo.textContent) { ep.appendChild(document.createTextNode(" ")); ep.appendChild(rotulo); }
+        }
+      }
+      if (episodes.length && !visibleEpisodeCount) { var restricted = document.createElement("p"); restricted.textContent = "Os episódios disponíveis estão ocultos pelas proteções deste perfil."; box.appendChild(restricted); }
+      if (!episodes.length) { var load = document.createElement("button"); load.className = "action-button action-secondary focusable"; load.setAttribute("data-vod-load-episodes", detalheAtual.id); load.textContent = "Carregar temporadas e episódios"; box.appendChild(load); }
+    }
+    area.appendChild(box);
+  }
+
+  function carregarDetalheItem(item) {
+    if (item && global.DeltaflixParental && global.DeltaflixParental.isBlocked(item)) { detalheAtual = null; renderCatalogo(resultadoAtual); return; }
+    detalheAtual = item;
+    if (!item || !resultadoAtual || resultadoAtual.tipo !== "xtream") { renderCatalogo(resultadoAtual); return; }
+    var salvo = buscarConfigSalva();
+    if (!salvo || !salvo.config || salvo.config.tipo !== "xtream") { renderCatalogo(resultadoAtual); return; }
+    var cfg = salvo.config;
+    if (item.tipo === "filme" && !item.url && item.extensao) { item.url = cfg.servidor.replace(/\/+$/g, "") + "/movie/" + encodeURIComponent(cfg.usuario) + "/" + encodeURIComponent(cfg.senha) + "/" + encodeURIComponent(item.id) + "." + item.extensao; }
+    if (item.tipo === "filme" && (!item.url || !item.sinopse || !item.genero || !item.ano || !item.classificacao || !item.nota)) {
+      solicitar(urlXtream(cfg.servidor, cfg.usuario, cfg.senha, "get_vod_info") + "&vod_id=" + encodeURIComponent(item.id), null, function (erro, corpo) {
+        if (erro) { renderCatalogo(resultadoAtual); return; }
+        try {
+          var resposta = JSON.parse(corpo) || {};
+          var info = resposta.info || {};
+          item.sinopse = item.sinopse || String(info.plot || "");
+          item.genero = item.genero || String(info.genre || "");
+          item.classificacao = item.classificacao || String(info.mpaa_rating || info.age_rating || "");
+          item.nota = item.nota || String(info.rating || "");
+          var data = String(info.releaseDate || info.releasedate || "").match(/\b(?:19|20)\d{2}\b/);
+          item.ano = item.ano || (data ? data[0] : "");
+          item.poster = item.poster || imagemHttp(info.cover_big);
+          item.url = item.url || "";
+          var movie = resposta.movie_data || {};
+          var ext = String(movie.container_extension || "").replace(/[^a-z0-9]/gi, "");
+          if (ext) { item.url = cfg.servidor.replace(/\/+$/g, "") + "/movie/" + encodeURIComponent(cfg.usuario) + "/" + encodeURIComponent(cfg.senha) + "/" + encodeURIComponent(item.id) + "." + ext; }
+        } catch (e) { /* Metadados incompletos permanecem explicitamente vazios. */ }
+        salvarCatalogoLocal(resultadoAtual);
+        renderCatalogo(resultadoAtual);
+      });
+      texto("iptv-status", "Consultando detalhes disponíveis na fonte…");
+      renderCatalogo(resultadoAtual);
+      return;
+    }
+    if (item.tipo === "serie" && (!item.episodios || (item.episodios.length && !item.episodios[0].url))) {
+      solicitar(urlXtream(cfg.servidor, cfg.usuario, cfg.senha, "get_series_info") + "&series_id=" + encodeURIComponent(item.id), null, function (erroSerie, bodySerie) {
+        if (!erroSerie) {
+          try {
+            var respostaSerie = JSON.parse(bodySerie) || {};
+            var infoSerie = respostaSerie.info || {};
+            item.sinopse = item.sinopse || String(infoSerie.plot || "");
+            item.genero = item.genero || String(infoSerie.genre || "");
+            item.classificacao = item.classificacao || String(infoSerie.mpaa_rating || infoSerie.age_rating || "");
+            item.nota = item.nota || String(infoSerie.rating || "");
+            var anoSerie = String(infoSerie.releaseDate || infoSerie.releasedate || "").match(/\b(?:19|20)\d{2}\b/);
+            item.ano = item.ano || (anoSerie ? anoSerie[0] : "");
+            item.poster = item.poster || imagemHttp(infoSerie.cover);
+            item.episodios = [];
+            var seasons = respostaSerie.episodes || {};
+            for (var season in seasons) {
+              if (!Object.prototype.hasOwnProperty.call(seasons, season) || Object.prototype.toString.call(seasons[season]) !== "[object Array]") { continue; }
+              for (var e = 0; e < seasons[season].length; e += 1) {
+                var ep = seasons[season][e] || {};
+                var ext = String(ep.container_extension || "").replace(/[^a-z0-9]/gi, "");
+                item.episodios.push({ id: String(ep.id || ""), temporada: String(ep.season || season), episodio: String(ep.episode_num || ep.episode || ""), nome: String(ep.title || ep.name || ""), sinopse: String(ep.info && ep.info.plot || ""), classificacao: String(ep.info && (ep.info.mpaa_rating || ep.info.age_rating) || ep.mpaa_rating || ep.age_rating || ""), extensao: ext, url: ext ? cfg.servidor.replace(/\/+$/g, "") + "/series/" + encodeURIComponent(cfg.usuario) + "/" + encodeURIComponent(cfg.senha) + "/" + encodeURIComponent(ep.id) + "." + ext : "" });
+              }
+            }
+          } catch (e2) { item.episodios = []; }
+        }
+        salvarCatalogoLocal(resultadoAtual);
+        renderCatalogo(resultadoAtual);
+      });
+      texto("iptv-status", "Consultando temporadas e episódios disponíveis…");
+      renderCatalogo(resultadoAtual);
+      return;
+    }
+    renderCatalogo(resultadoAtual);
+  }
+
+  function salvarHistoricoPerfil(item) {
+    if (!global.DeltaflixPerfis || !global.DeltaflixPerfis.dadosPerfilAtivo) { return; }
+    var dados = global.DeltaflixPerfis.dadosPerfilAtivo();
+    dados.preferencias = dados.preferencias || {};
+    dados.preferencias.iptvHistorico = dados.preferencias.iptvHistorico || [];
+    var key = favoritoKey(item);
+    var lista = dados.preferencias.iptvHistorico;
+    var pos = lista.indexOf(key);
+    if (pos >= 0) { lista.splice(pos, 1); }
+    lista.unshift(key);
+    if (lista.length > 50) { lista.length = 50; }
+    global.DeltaflixPerfis.salvar();
+  }
+
+  /* ---------- Progresso de reprodução por episódio (Prioridade 3) ---------- */
+  function progressoDe(idItem) {
+    if (!global.DeltaflixPlayer || !global.DeltaflixPlayer.progressoDe) { return null; }
+    return global.DeltaflixPlayer.progressoDe(idItem);
+  }
+  function rotuloRetomada(item) {
+    var p = progressoDe(item.id);
+    if (!p) { return ""; }
+    if (p.concluido) { return "✔ Concluído"; }
+    if (p.posicao > 30) { return "Retomar em " + Math.floor(p.posicao / 60) + ":" + ("0" + (p.posicao % 60)).slice(-2); }
+    return "";
+  }
+  /* Salva o progresso quando o usuário interromre a reprodução (pausar/voltar). */
+  function salvarProgressoAtual() {
+    if (!global.DeltaflixPlayer || !global.DeltaflixPlayer.salvarProgresso) { return; }
+    var canal = resultadoAtual && resultadoAtual.canais ? null : null;
+    /* O player salva pelo índice atual da sua lista; aqui só garantimos a persistência. */
+    global.DeltaflixPlayer.salvarProgresso(0);
+  }
+
   function alternarSenha(botao) {
     var alvo = elemento(botao.getAttribute("data-password-target"));
     if (!alvo) {
@@ -898,6 +1273,52 @@
     if (alvo.hasAttribute("data-iptv-modo")) {
       modo = alvo.getAttribute("data-iptv-modo");
       escolherModo(modo);
+    } else if (alvo.hasAttribute("data-vod-tipo")) {
+      catalogoTipo = alvo.getAttribute("data-vod-tipo") === "series" ? "series" : "filmes";
+      generoCatalogo = "todos";
+      categoriaCatalogo = "todas";
+      catalogoPagina = 0;
+      detalheAtual = null;
+      renderCatalogo(resultadoAtual);
+    } else if (alvo.hasAttribute("data-vod-genero")) {
+      generoCatalogo = alvo.getAttribute("data-vod-genero") || "todos";
+      catalogoPagina = 0;
+      renderCatalogo(resultadoAtual);
+    } else if (alvo.hasAttribute("data-vod-categoria")) {
+      categoriaCatalogo = alvo.getAttribute("data-vod-categoria") || "todas";
+      catalogoPagina = 0;
+      renderCatalogo(resultadoAtual);
+    } else if (alvo.hasAttribute("data-vod-page")) {
+      catalogoPagina += alvo.getAttribute("data-vod-page") === "next" ? 1 : -1;
+      if (catalogoPagina < 0) { catalogoPagina = 0; }
+      renderCatalogo(resultadoAtual);
+    } else if (alvo.hasAttribute("data-vod-item")) {
+      var listaVod = catalogoTipo === "series" ? (resultadoAtual && resultadoAtual.series || []) : (resultadoAtual && resultadoAtual.filmes || []);
+      var itemVod = null;
+      for (var iv = 0; iv < listaVod.length; iv += 1) { if (String(listaVod[iv].id) === alvo.getAttribute("data-vod-item")) { itemVod = listaVod[iv]; break; } }
+      if (itemVod) { carregarDetalheItem(itemVod); }
+    } else if (alvo.hasAttribute("data-vod-favorito")) {
+      var listaFavoritaVod = catalogoTipo === "series" ? (resultadoAtual && resultadoAtual.series || []) : (resultadoAtual && resultadoAtual.filmes || []);
+      for (var fv = 0; fv < listaFavoritaVod.length; fv += 1) {
+        if (String(listaFavoritaVod[fv].id) === alvo.getAttribute("data-vod-favorito")) {
+          if (global.DeltaflixParental && global.DeltaflixParental.isBlocked(listaFavoritaVod[fv])) { texto("iptv-status", "Este título está oculto pelas proteções do perfil."); return; }
+          alternarFavorito(listaFavoritaVod[fv]); break;
+        }
+      }
+    } else if (alvo.hasAttribute("data-vod-load-episodes")) {
+      if (detalheAtual) { detalheAtual.episodios = null; carregarDetalheItem(detalheAtual); }
+    } else if (alvo.hasAttribute("data-vod-play")) {
+      if (detalheAtual && global.DeltaflixParental && global.DeltaflixParental.isBlocked(detalheAtual)) { texto("iptv-status", "Este filme está oculto pelas proteções do perfil."); return; }
+      if (detalheAtual && detalheAtual.url && global.DeltaflixPlayer) { salvarHistoricoPerfil(detalheAtual); global.DeltaflixPlayer.iniciar([detalheAtual], detalheAtual, {}, { tipo: "FILME" }); }
+    } else if (alvo.hasAttribute("data-vod-episode")) {
+      var epIndex = parseInt(alvo.getAttribute("data-vod-episode"), 10);
+      var episodio = detalheAtual && detalheAtual.episodios && detalheAtual.episodios[epIndex];
+      if (episodio && global.DeltaflixParental && global.DeltaflixParental.isBlocked({ classificacao: episodio.classificacao || (detalheAtual && detalheAtual.classificacao) || "" })) { texto("iptv-status", "Este episódio está oculto pelas proteções do perfil."); return; }
+      if (episodio && !episodio.url && episodio.extensao) {
+        var configSeries = buscarConfigSalva();
+        if (configSeries && configSeries.config) { episodio.url = configSeries.config.servidor.replace(/\/+$/g, "") + "/series/" + encodeURIComponent(configSeries.config.usuario) + "/" + encodeURIComponent(configSeries.config.senha) + "/" + encodeURIComponent(episodio.id) + "." + episodio.extensao; }
+      }
+      if (episodio && episodio.url && global.DeltaflixPlayer) { salvarHistoricoPerfil({ id: detalheAtual.id + ":" + episodio.id, tipo: "episodio" }); global.DeltaflixPlayer.iniciar([episodio], episodio, {}, { tipo: "SÉRIE · TEMPORADA " + episodio.temporada + " · EPISÓDIO " + episodio.episodio }); }
     } else if (alvo.hasAttribute("data-iptv-categoria")) {
       categoriaAtual = alvo.getAttribute("data-iptv-categoria");
       paginaCanais = 0;
@@ -912,6 +1333,7 @@
     } else if (alvo.hasAttribute("data-iptv-canal")) {
       var indiceCanal = parseInt(alvo.getAttribute("data-iptv-canal"), 10);
       var canal = resultadoAtual && resultadoAtual.canais[indiceCanal];
+      if (canal && global.DeltaflixParental && global.DeltaflixParental.isBlocked(canal)) { texto("iptv-status", "Este canal está oculto pelas proteções do perfil."); return; }
       if (canal && global.DeltaflixPlayer) {
         if (!canal.url) {
           status("Este canal está na lista local. Conecte ao provedor para obter o endereço de reprodução.", true);
@@ -959,6 +1381,7 @@
     removerListaConfirmada: removerListaConfirmada,
     conectar: conectar,
     restaurarCatalogo: restaurarCatalogo,
+    catalogoAtual: function () { return resultadoAtual; },
     salvarCatalogoLocal: salvarCatalogoLocal,
     autoConectar: function () {
       var salvo;

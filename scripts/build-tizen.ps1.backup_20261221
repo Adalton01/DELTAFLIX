@@ -1,0 +1,47 @@
+param(
+    [switch]$SkipPackage,
+    [string]$CertificateProfile = $env:DELTAFLIX_TIZEN_PROFILE
+)
+$ErrorActionPreference = 'Stop'
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$tizen = $env:TIZEN_CLI
+if (-not $tizen) { $tizen = (Get-Command tizen.bat -ErrorAction SilentlyContinue).Source }
+if (-not $tizen) {
+    $installedTizen = Join-Path $env:SystemDrive 'tizen-studio\tools\ide\bin\tizen.bat'
+    if (Test-Path -LiteralPath $installedTizen -PathType Leaf) { $tizen = $installedTizen }
+}
+if (-not $tizen) { throw 'Tizen CLI não encontrado. Instale o Web CLI do Tizen Studio ou defina TIZEN_CLI.' }
+$outputName = '.deltaflix-build'
+$output = Join-Path $repo $outputName
+if (Test-Path -LiteralPath $output) {
+    $resolvedOutput = (Resolve-Path -LiteralPath $output).Path
+    if ($resolvedOutput -ne (Join-Path $repo $outputName)) { throw 'Pasta de build não corresponde ao destino esperado; interrompido.' }
+    Remove-Item -LiteralPath $resolvedOutput -Recurse -Force
+}
+$excludes = @('.*','*.md','README.md','testes/*','tools/*','scripts/*','backups/*','docs/evidencias/*','img/avatares/*.png','style.css','.package-build/*','ferramentas/*','release/*')
+$cliArgs = @('build-web')
+foreach ($exclude in $excludes) { $cliArgs += @('-e', $exclude) }
+$cliArgs += @('-out', $outputName, '--', $repo)
+& $tizen @cliArgs
+if ($LASTEXITCODE -ne 0) { throw "Tizen build-web falhou (código $LASTEXITCODE)." }
+if (-not (Test-Path -LiteralPath (Join-Path $output 'config.xml'))) { throw 'Build não gerou config.xml.' }
+if (Test-Path -LiteralPath (Join-Path $output '.git')) { throw 'Build contém .git; pacote bloqueado por segurança.' }
+if (Test-Path -LiteralPath (Join-Path $output 'testes')) { throw 'Build contém testes; pacote bloqueado.' }
+if (Test-Path -LiteralPath (Join-Path $output 'tools')) { throw 'Build contém ferramentas de desenvolvimento; pacote bloqueado.' }
+if (Test-Path -LiteralPath (Join-Path $output 'backups')) { throw 'Build contém backups; pacote bloqueado por segurança.' }
+$payload = Get-ChildItem -LiteralPath $output -Recurse -File -Force
+$payloadBytes = ($payload | Measure-Object -Property Length -Sum).Sum
+Write-Output ("Payload Tizen: {0} arquivos; {1} bytes." -f $payload.Count, $payloadBytes)
+if ($SkipPackage) { exit 0 }
+if (-not $CertificateProfile) { throw 'Build validado, mas não assinado: defina DELTAFLIX_TIZEN_PROFILE com o perfil local autorizado.' }
+& $tizen package -t wgt -s $CertificateProfile -- $output
+if ($LASTEXITCODE -ne 0) { throw "Tizen package falhou (código $LASTEXITCODE)." }
+$packages = Get-ChildItem -LiteralPath $output -Filter '*.wgt' -File -Recurse
+if ($packages.Count -ne 1) { throw ("Esperava exatamente um WGT assinado; encontrei {0}." -f $packages.Count) }
+$release = Join-Path $repo 'release'
+New-Item -ItemType Directory -Force -Path $release | Out-Null
+$version = ([xml](Get-Content -LiteralPath (Join-Path $repo 'config.xml') -Raw)).widget.version
+$finalPackage = Join-Path $release ("DELTAFLIX-{0}.wgt" -f $version)
+Copy-Item -LiteralPath $packages[0].FullName -Destination $finalPackage -Force
+$hash = (Get-FileHash -LiteralPath $finalPackage -Algorithm SHA256).Hash
+Write-Output ("WGT assinado: {0} ({1} bytes; SHA-256 {2})" -f $finalPackage, (Get-Item $finalPackage).Length, $hash)

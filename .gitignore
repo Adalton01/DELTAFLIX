@@ -1,5 +1,9 @@
 # Tizen Studio output and local state
 .buildResult/
+.package-build/
+.deltaflix-build/
+release/
+/backups/
 *.wgt
 *.wgt.sign
 *.keystore

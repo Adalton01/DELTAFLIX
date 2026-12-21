@@ -1,0 +1,171 @@
+﻿/* Reproduz o fluxo da TV: abre index.html real, seleciona perfil, verifica foco
+ * inicial e envia eventos de tecla (setas/OK/Back) medindo o activeElement. */
+const cp = require("child_process");
+const os = require("os");
+const path = require("path");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const chromePath = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+(async () => {
+  const profile = path.join(os.tmpdir(), "cr-" + Date.now());
+  const chrome = cp.spawn(
+    chromePath,
+    [
+      "--headless",
+      "--no-sandbox",
+      "--disable-gpu",
+      "--no-first-run",
+      "--remote-debugging-pipe",
+      "--window-size=1920,1080",
+      "--user-data-dir=" + profile,
+      "about:blank",
+    ],
+    { stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] },
+  );
+  let buffer = Buffer.alloc(0),
+    nextId = 0;
+  const pending = new Map();
+  chrome.stdio[4].on("data", (c) => {
+    buffer = Buffer.concat([buffer, c]);
+    let at;
+    while ((at = buffer.indexOf(0)) >= 0) {
+      const raw = buffer.subarray(0, at).toString();
+      buffer = buffer.subarray(at + 1);
+      if (!raw) continue;
+      let m;
+      try {
+        m = JSON.parse(raw);
+      } catch (e) {
+        continue;
+      }
+      if (m.id && pending.has(m.id)) {
+        const p = pending.get(m.id);
+        pending.delete(m.id);
+        m.error ? p.reject(new Error(m.error.message)) : p.resolve(m.result);
+      }
+    }
+  });
+  const send = (method, params = {}, s) => {
+    const id = ++nextId;
+    const payload = { id, method, params };
+    if (s) payload.sessionId = s;
+    return new Promise((res, rej) => {
+      pending.set(id, { resolve: res, reject: rej });
+      chrome.stdio[3].write(
+        Buffer.concat([Buffer.from(JSON.stringify(payload)), Buffer.from([0])]),
+      );
+      setTimeout(() => {
+        if (pending.has(id)) {
+          pending.delete(id);
+          rej(new Error("timeout"));
+        }
+      }, 10000);
+    });
+  };
+  const ev = async (s, e) => {
+    const r = await send(
+      "Runtime.evaluate",
+      {
+        expression: e,
+        returnByValue: true,
+        awaitPromise: true,
+        userGesture: true,
+      },
+      s,
+    );
+    if (r.exceptionDetails)
+      throw new Error(
+        (r.exceptionDetails.exception &&
+          r.exceptionDetails.exception.description) ||
+          r.exceptionDetails.text,
+      );
+    return r.result.value;
+  };
+  let t;
+  for (let i = 0; i < 30; i++) {
+    try {
+      t = await send("Target.createTarget", { url: "about:blank" });
+      break;
+    } catch (e) {
+      await wait(200);
+    }
+  }
+  const a = await send("Target.attachToTarget", {
+    targetId: t.targetId,
+    flatten: true,
+  });
+  const sid = a.sessionId;
+  await send("Page.enable", {}, sid);
+  await send("Runtime.enable", {}, sid);
+  await send(
+    "Emulation.setDeviceMetricsOverride",
+    { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false },
+    sid,
+  );
+  await send("Page.navigate", { url: "http://127.0.0.1:8088" }, sid);
+  await wait(1500);
+
+  /* Erros de console durante o carregamento? */
+  const erros = await ev(sid, "window.__erros||[]");
+  /* Seleciona perfil */
+  await ev(
+    sid,
+    "document.querySelector('#perfis-grid [data-perfil-selecao]').click(); true",
+  );
+  await wait(600);
+  const focoInicial = await ev(
+    sid,
+    "(function(){var a=document.activeElement;return a?(a.id||a.className||a.tagName):'nenhum';})()",
+  );
+  /* Envia seta direita via Input.dispatchKeyEvent (como a TV faria) */
+  const tecla = async (code, key) => {
+    await send(
+      "Input.dispatchKeyEvent",
+      {
+        type: "keyDown",
+        key,
+        windowsVirtualKeyCode: code,
+        nativeVirtualKeyCode: code,
+      },
+      sid,
+    );
+    await send(
+      "Input.dispatchKeyEvent",
+      {
+        type: "keyUp",
+        key,
+        windowsVirtualKeyCode: code,
+        nativeVirtualKeyCode: code,
+      },
+      sid,
+    );
+    await wait(250);
+    return ev(
+      sid,
+      "(function(){var a=document.activeElement;return a?(a.id||a.className||a.tagName):'nenhum';})()",
+    );
+  };
+  const antesDireita = focoInicial;
+  const depoisDireita = await tecla(39, "ArrowRight");
+  const depoisBaixo = await tecla(40, "ArrowDown");
+  const depoisEnter = await tecla(13, "Enter");
+  const depoisEscape = await tecla(27, "Escape");
+  console.log(
+    JSON.stringify(
+      {
+        erros,
+        focoInicial,
+        antesDireita,
+        depoisDireita,
+        depoisBaixo,
+        depoisEnter,
+        depoisEscape,
+      },
+      null,
+      1,
+    ),
+  );
+  chrome.kill();
+})().catch((e) => {
+  console.error(e.stack);
+  process.exit(1);
+});

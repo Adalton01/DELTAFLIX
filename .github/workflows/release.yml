@@ -1,0 +1,61 @@
+name: Build DELTAFLIX for Samsung TV
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish a GitHub Release after a signed build
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  signed-build:
+    runs-on: [self-hosted, Windows, tizen-studio]
+    env:
+      DELTAFLIX_TIZEN_PROFILE: ${{ vars.DELTAFLIX_TIZEN_PROFILE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate source
+        run: node scripts/validate-project.js
+      - name: Build and sign WGT
+        shell: pwsh
+        run: ./scripts/build-tizen.ps1
+      - name: Upload signed package
+        uses: actions/upload-artifact@v4
+        with:
+          name: deltaflix-wgt-${{ github.run_number }}
+          path: release/*.wgt
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
+    needs: signed-build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: deltaflix-wgt-${{ github.run_number }}
+          path: release
+      - name: Publish authorized GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          [xml]$widget = Get-Content -LiteralPath 'config.xml' -Raw
+          $version = $widget.widget.version
+          $tag = "v$version"
+          $package = Get-ChildItem -LiteralPath 'release' -Filter '*.wgt' -File
+          if ($package.Count -ne 1) { throw "Expected one signed WGT; found $($package.Count)." }
+          gh release create $tag $package[0].FullName --target $env:GITHUB_SHA --title "DELTAFLIX $tag" --notes-file CHANGELOG.md
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub Release was not created.' }

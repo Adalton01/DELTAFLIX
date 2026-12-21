@@ -1,0 +1,140 @@
+{
+  "generatedAt": "2026-12-18T04:26:21.607Z",
+  "base": "http://127.0.0.1:8088",
+  "parental": {
+    "chromeEstado": {
+      "status": "KeyManager do Tizen indisponível neste ambiente (fora da TV). O PIN não pode ser salvo com segurança; a interface pode ser avaliada visualmente.",
+      "setupVisivel": false,
+      "avatares": 1,
+      "nomes": [
+        "Dalton · ativo"
+      ],
+      "estados": [
+        "Adulto: Permitido"
+      ]
+    },
+    "chromeTentativaPin": "KeyManager do Tizen indisponível neste ambiente (fora da TV). O PIN não pode ser salvo com segurança; a interface pode ser avaliada visualmente."
+  },
+  "responsividade": [
+    {
+      "config": {
+        "name": "1024x768",
+        "w": 1024,
+        "h": 768,
+        "zoom": 1
+      },
+      "inicio": {
+        "scrollW": 1009,
+        "clientW": 1009,
+        "scrollH": 3109,
+        "clientH": 768,
+        "cardsQuebrados": [],
+        "logoSobreMenu": false
+      },
+      "parental": {
+        "statusVisivel": true,
+        "statusLargura": 904.09375,
+        "statusTexto": "KeyManager do Tizen indisponível neste ambiente (fora da TV). O PIN não pode ser",
+        "elementosQuebrados": [],
+        "scrollW": 1009,
+        "clientW": 1009
+      }
+    },
+    {
+      "config": {
+        "name": "1280x720",
+        "w": 1280,
+        "h": 720,
+        "zoom": 1
+      },
+      "inicio": {
+        "scrollW": 1265,
+        "clientW": 1265,
+        "scrollH": 3061,
+        "clientH": 720,
+        "cardsQuebrados": [],
+        "logoSobreMenu": false
+      },
+      "parental": {
+        "statusVisivel": true,
+        "statusLargura": 1000,
+        "statusTexto": "KeyManager do Tizen indisponível neste ambiente (fora da TV). O PIN não pode ser",
+        "elementosQuebrados": [],
+        "scrollW": 1265,
+        "clientW": 1265
+      }
+    },
+    {
+      "config": {
+        "name": "1920x1080",
+        "w": 1920,
+        "h": 1080,
+        "zoom": 1
+      },
+      "inicio": {
+        "scrollW": 1905,
+        "clientW": 1905,
+        "scrollH": 3270,
+        "clientH": 1080,
+        "cardsQuebrados": [],
+        "logoSobreMenu": false
+      },
+      "parental": {
+        "statusVisivel": true,
+        "statusLargura": 1000,
+        "statusTexto": "KeyManager do Tizen indisponível neste ambiente (fora da TV). O PIN não pode ser",
+        "elementosQuebrados": [],
+        "scrollW": 1905,
+        "clientW": 1905
+      }
+    },
+    {
+      "config": {
+        "name": "1920x1080-zoom125",
+        "w": 1920,
+        "h": 1080,
+        "zoom": 1.25
+      },
+      "inicio": {
+        "scrollW": 1905,
+        "clientW": 1905,
+        "scrollH": 3270,
+        "clientH": 1080,
+        "cardsQuebrados": [],
+        "logoSobreMenu": false
+      },
+      "parental": {
+        "statusVisivel": true,
+        "statusLargura": 1000,
+        "statusTexto": "KeyManager do Tizen indisponível neste ambiente (fora da TV). O PIN não pode ser",
+        "elementosQuebrados": [],
+        "scrollW": 1905,
+        "clientW": 1905
+      }
+    },
+    {
+      "config": {
+        "name": "2560x1440-zoom085",
+        "w": 2560,
+        "h": 1440,
+        "zoom": 0.85
+      },
+      "inicio": {
+        "scrollW": 2545,
+        "clientW": 2545,
+        "scrollH": 3304,
+        "clientH": 1440,
+        "cardsQuebrados": [],
+        "logoSobreMenu": false
+      },
+      "parental": {
+        "statusVisivel": true,
+        "statusLargura": 1000,
+        "statusTexto": "KeyManager do Tizen indisponível neste ambiente (fora da TV). O PIN não pode ser",
+        "elementosQuebrados": [],
+        "scrollW": 2560,
+        "clientW": 2560
+      }
+    }
+  ]
+}

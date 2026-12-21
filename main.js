@@ -12,6 +12,12 @@
   var telaAtual = "inicio"; /* inclui as telas de configuração */
   var generoAberto = null; /* Gênero em exibição na tela Explorar */
   var cardOrigem = null; /* Card que originou a navegação (foco de retorno) */
+  var cardOrigemRowId = null;
+  var cardOrigemScrollLeft = null;
+  var perfilPendenteAposPin = null;
+  var perfilParentalSelecionado = null;
+  var sequenciaFileira = 0;
+  var avisouFalhaPersistenciaPerfil = false;
 
   /* ---------- Toast ---------- */
 
@@ -34,6 +40,16 @@
       return;
     }
     element.focus();
+    if (element.className && element.className.indexOf("poster-card") !== -1) {
+      var rowParent = element.parentNode;
+      while (rowParent && rowParent.className !== "poster-row") {
+        rowParent = rowParent.parentNode;
+      }
+      if (rowParent) {
+        garantirCardVisivel(rowParent, element);
+        return;
+      }
+    }
     /* Garante visibilidade integral: rola o mínimo necessário em ambos eixos. */
     if (element.scrollIntoViewIfNeeded) {
       element.scrollIntoViewIfNeeded(false);
@@ -155,10 +171,86 @@
     btn.setAttribute("data-title", item.titulo);
     btn.setAttribute(
       "aria-label",
-      item.titulo + ", " + item.categoria + " · " + item.ano,
+      item.titulo + ", " + item.categoria + " · " + item.ano
     );
-    btn.innerHTML = posterInnerHTML(item);
+    if (item.imagem && /^https?:\/\//i.test(item.imagem)) {
+      /* Card com cartaz real da lista IPTV: lazy-load para não disparar
+       * dezenas de requisições de imagem simultâneas na TV. */
+      btn.className += " poster-card-real";
+      btn.setAttribute("data-imagem", item.imagem);
+      btn.innerHTML = posterCapaInnerHTML(item);
+    } else {
+      btn.innerHTML = posterInnerHTML(item);
+    }
     return btn;
+  }
+
+  /* Carrega as imagens lazy dos cards da tela visível em lotes pequenos
+   * (6 por vez, a cada 150ms), evitando travar o main thread da TV. */
+  function carregarLoteImagens() {
+    if (window.__dfxImagemTimer) {
+      window.clearTimeout(window.__dfxImagemTimer);
+    }
+    var pendentes = document.querySelectorAll(
+      ".poster-card[data-imagem]:not([data-imagem-carregada])"
+    );
+    if (!pendentes.length) {
+      return;
+    }
+    var i;
+    for (i = 0; i < pendentes.length && i < 6; i += 1) {
+      var card = pendentes[i];
+      var img = document.createElement("img");
+      img.className = "poster-art-img";
+      img.alt = "";
+      img.setAttribute("data-id", card.getAttribute("data-id") || "");
+      img.onerror = function () {
+        /* Falha de imagem: remove e mantém a arte genérica do card. */
+        this.parentNode.removeChild(this);
+      };
+      img.src = card.getAttribute("data-imagem");
+      var arte = card.querySelector(".poster-art");
+      if (arte) {
+        arte.insertBefore(img, arte.firstChild);
+      }
+      card.setAttribute("data-imagem-carregada", "1");
+    }
+    if (pendentes.length > 6) {
+      window.__dfxImagemTimer = window.setTimeout(carregarLoteImagens, 150);
+    }
+  }
+
+  /* Cartaz real (fundo) sobre a arte genérica, com título por cima. */
+  function posterCapaInnerHTML(item) {
+    var palavras = item.titulo.toUpperCase().split(" ");
+    var linha1 =
+      palavras.length > 1
+        ? palavras.slice(0, Math.ceil(palavras.length / 2)).join(" ")
+        : palavras[0];
+    var linha2 =
+      palavras.length > 1
+        ? palavras.slice(Math.ceil(palavras.length / 2)).join(" ")
+        : "";
+    return (
+      '<span class="poster-art poster-art-com-capa"><span class="poster-sun"></span><span class="poster-shape"></span>' +
+      '<span class="poster-word poster-word-capa">' +
+      linha1 +
+      (linha2 ? "<br/>" + linha2 : "") +
+      "</span>" +
+      '<span class="poster-number">' +
+      item.classificacao +
+      " · " +
+      item.ano +
+      "</span></span>" +
+      '<span class="poster-info"><span class="poster-title">' +
+      item.titulo +
+      "</span>" +
+      '<span class="poster-genre">' +
+      item.categoria +
+      " · " +
+      item.ano +
+      "</span></span>"
+    );
   }
 
   function criarEstadoVazio(mensagem) {
@@ -227,19 +319,223 @@
       return section; /* Estado vazio é definido pelo chamador. */
     }
 
+    var controls = document.createElement("div");
+    controls.className = "poster-row-wrap";
+    var rowId = "poster-row-" + ++sequenciaFileira;
+    var left = document.createElement("button");
+    left.className = "poster-row-arrow poster-row-arrow-left focusable";
+    left.type = "button";
+    left.setAttribute("data-row-arrow", "left");
+    left.setAttribute("data-row-target", rowId);
+    left.setAttribute("aria-controls", rowId);
+    left.setAttribute("aria-label", "Voltar cards nesta fileira");
+    left.textContent = "‹";
+    left.hidden = true;
+    controls.appendChild(left);
+
     var row = document.createElement("div");
     row.className = "poster-row";
+    row.id = rowId;
     row.setAttribute("aria-label", titulo);
     for (var j = 0; j < itens.length; j += 1) {
       row.appendChild(criarCard(itens[j]));
     }
-    section.appendChild(row);
+    controls.appendChild(row);
+    var right = document.createElement("button");
+    right.className = "poster-row-arrow poster-row-arrow-right focusable";
+    right.type = "button";
+    right.setAttribute("data-row-arrow", "right");
+    right.setAttribute("data-row-target", rowId);
+    right.setAttribute("aria-controls", rowId);
+    right.setAttribute("aria-label", "Avançar cards nesta fileira");
+    right.textContent = "›";
+    right.hidden = true;
+    controls.appendChild(right);
+    row.addEventListener("scroll", function () {
+      atualizarControleFileira(controls, row);
+    });
+    section.appendChild(controls);
     return section;
+  }
+
+  function atualizarControleFileira(wrap, row) {
+    if (!wrap || !row) {
+      return;
+    }
+    var left = wrap.querySelector("[data-row-arrow='left']");
+    var right = wrap.querySelector("[data-row-arrow='right']");
+    var limites = window.DeltaflixCarousel.bounds(
+      row.scrollLeft,
+      row.clientWidth,
+      row.scrollWidth
+    );
+    var hasLeft = limites.hasLeft;
+    var hasRight = limites.hasRight;
+    left.hidden = !hasLeft;
+    right.hidden = !hasRight;
+    wrap.className =
+      "poster-row-wrap" +
+      (hasLeft ? " has-more-left" : "") +
+      (hasRight ? " has-more-right" : "");
+  }
+
+  function atualizarControlesFileiras(root) {
+    if (!root || !root.querySelectorAll) {
+      return;
+    }
+    var rows = root.querySelectorAll(".poster-row");
+    for (var i = 0; i < rows.length; i += 1) {
+      atualizarControleFileira(rows[i].parentNode, rows[i]);
+    }
+  }
+
+  /* Espaço reservado às setas (56px + 4px de folga) — constante, não muda a largura da fileira. */
+  var AREA_SETA = 60;
+
+  /* Retângulo útil da fileira para medição de foco, descontando a área das setas.
+   * As setas são absolutas dentro do wrap; a fileira inteira é uma faixa rolável,
+   * então a medição usa sempre as mesmas margens fixas (62px em ambos os lados). */
+  function retanguloUtilFileira(row) {
+    var rect = row.getBoundingClientRect();
+    return { left: rect.left + AREA_SETA, right: rect.right - AREA_SETA };
+  }
+
+  /* Agenda trabalho depois da estabilização do layout (ES5: setTimeout em duas etapas).
+   * Nada é medido no mesmo frame da mudança de margem/scroll. */
+  function aposEstabilizarLayout(callback) {
+    window.setTimeout(function () {
+      window.setTimeout(callback, 30);
+    }, 30);
+  }
+
+  function garantirCardVisivel(row, card, seDepois) {
+    var medir = function () {
+      var tentativas = 0;
+      while (tentativas < 4) {
+        atualizarControleFileira(row.parentNode, row);
+        var rowRect = retanguloUtilFileira(row);
+        var cardRect = card.getBoundingClientRect();
+        var delta = 0;
+        if (cardRect.left < rowRect.left - 1) {
+          delta = cardRect.left - rowRect.left - 8;
+        } else if (cardRect.right > rowRect.right + 1) {
+          delta = cardRect.right - rowRect.right + 8;
+        }
+        if (window.__dfxCarouselTrace) {
+          window.__dfxCarouselTrace.push({
+            phase: "measure",
+            attempt: tentativas,
+            scroll: row.scrollLeft,
+            clientWidth: row.clientWidth,
+            scrollWidth: row.scrollWidth,
+            rowLeft: rowRect.left,
+            rowRight: rowRect.right,
+            cardLeft: cardRect.left,
+            cardRight: cardRect.right,
+            delta: delta,
+            wrapper: row.parentNode.className,
+          });
+        }
+        if (!delta) {
+          break;
+        }
+        var anterior = row.scrollLeft;
+        row.scrollLeft += delta;
+        atualizarControleFileira(row.parentNode, row);
+        if (window.__dfxCarouselTrace) {
+          window.__dfxCarouselTrace.push({
+            phase: "apply",
+            attempt: tentativas,
+            before: anterior,
+            after: row.scrollLeft,
+            clientWidth: row.clientWidth,
+            scrollWidth: row.scrollWidth,
+            wrapper: row.parentNode.className,
+          });
+        }
+        if (Math.abs(row.scrollLeft - anterior) < 1) {
+          break;
+        }
+        tentativas += 1;
+      }
+      if (seDepois) {
+        seDepois();
+      }
+    };
+    /* Primeira passada imediata: corrige o caso óbvio sem atraso perceptível. */
+    medir();
+    /* Revalida após a estabilização do layout, quando as margens/transições assentam. */
+    aposEstabilizarLayout(medir);
+  }
+
+  function moverFileira(row, direction) {
+    if (!row) {
+      return;
+    }
+    var start = row.scrollLeft;
+    var end = window.DeltaflixCarousel.destination(
+      start,
+      row.clientWidth,
+      row.scrollWidth,
+      direction,
+      Math.max(240, row.clientWidth * 0.78)
+    );
+    var distance = end - start;
+    if (!distance) {
+      atualizarControleFileira(row.parentNode, row);
+      return;
+    }
+    var started = new Date().getTime();
+    var duration = 220;
+    function step() {
+      var progress = Math.min(1, (new Date().getTime() - started) / duration);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      row.scrollLeft = start + distance * eased;
+      atualizarControleFileira(row.parentNode, row);
+      if (progress < 1) {
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(step);
+        } else {
+          window.setTimeout(step, 16);
+        }
+      } else {
+        focarCardVisivel(row, direction);
+      }
+    }
+    step();
+  }
+
+  function focarCardVisivel(row, direction) {
+    var cards = row.querySelectorAll(".poster-card");
+    if (!cards.length) {
+      return;
+    }
+    var escolher = function () {
+      var rowRect = retanguloUtilFileira(row);
+      var cardRects = [];
+      for (var i = 0; i < cards.length; i += 1) {
+        cardRects.push(cards[i].getBoundingClientRect());
+      }
+      var selectedIndex = window.DeltaflixCarousel.fullyVisibleIndex(
+        cardRects,
+        rowRect,
+        direction
+      );
+      var selected = selectedIndex >= 0 ? cards[selectedIndex] : null;
+      if (selected) {
+        selected.focus();
+      }
+    };
+    /* Mede só depois de a animação/scroll assentar. */
+    aposEstabilizarLayout(escolher);
   }
 
   function renderFileiras() {
     var fileiras = window.DeltaflixData.fileiras;
     var i;
+    if (window.__dfxImagemTimer) {
+      window.clearTimeout(window.__dfxImagemTimer);
+    }
     rowsContainer.innerHTML = "";
 
     for (i = 0; i < fileiras.length; i += 1) {
@@ -253,13 +549,55 @@
           criarEstadoVazio(
             fileira.tipo === "lista"
               ? "Sua lista está vazia. Selecione “+ Minha lista” em um título para adicioná-lo aqui."
-              : "Nenhum título assistido recentemente. Os títulos que você retomar aparecerão aqui.",
-          ),
+              : "Nenhum título assistido recentemente. Os títulos que você retomar aparecerão aqui."
+          )
         );
       }
       rowsContainer.appendChild(section);
     }
+    atualizarControlesFileiras(rowsContainer);
+    carregarLoteImagens();
   }
+
+  /* ---------- Interface shell exposta para módulos (iptv.js) ---------- */
+  window.DeltaflixShell = {
+    /* Re-renderiza as fileiras do início com o catálogo IPTV atual e
+     * atualiza o destaque hero com um lançamento da lista, se houver. */
+    recarregarCatalogoIptv: function () {
+      integrarCatalogoIptvNaHome();
+      renderFileiras();
+      var iptv = window.DeltaflixIPTV;
+      var catalogo = iptv && iptv.catalogoAtual ? iptv.catalogoAtual() : null;
+      if (catalogo && catalogo.filmes && catalogo.filmes.length) {
+        var lancamento = null;
+        for (var i = 0; i < catalogo.filmes.length; i += 1) {
+          if (
+            !lancamento ||
+            (catalogo.filmes[i].adicionado || 0) > (lancamento.adicionado || 0)
+          ) {
+            if (catalogo.filmes[i].poster) {
+              lancamento = catalogo.filmes[i];
+            }
+          }
+        }
+        if (lancamento) {
+          preencherHero({
+            titulo: lancamento.nome,
+            descricao:
+              lancamento.sinopse || "Lançamento disponível na sua lista IPTV.",
+            classificacao: lancamento.classificacao || "—",
+            ano: lancamento.ano || "",
+            categoria:
+              lancamento.genero || lancamento.categoria || "Lançamento",
+            duracao: lancamento.duracao || "",
+            capa: "poster-1",
+            imagem: lancamento.poster,
+            tipo: "filme",
+          });
+        }
+      }
+    },
+  };
 
   /* ---------- Hero ---------- */
 
@@ -293,6 +631,23 @@
     var art = document.querySelector(".hero-art");
     art.className =
       "hero-art hero-" + item.capa.replace("poster-", "backdrop-");
+    /* Cartaz real no destaque, quando a fonte (IPTV) forneceu imagem. */
+    var destaqueImg = document.querySelector(".hero-art-img");
+    if (item.imagem && /^https?:\/\//i.test(item.imagem)) {
+      if (!destaqueImg) {
+        destaqueImg = document.createElement("img");
+        destaqueImg.className = "hero-art-img";
+        destaqueImg.alt = "";
+        destaqueImg.onerror = function () {
+          this.hidden = true;
+        };
+        art.appendChild(destaqueImg);
+      }
+      destaqueImg.src = item.imagem;
+      destaqueImg.hidden = false;
+    } else if (destaqueImg) {
+      destaqueImg.hidden = true;
+    }
   }
 
   /* ---------- Tela Explorar ---------- */
@@ -306,6 +661,9 @@
     document.getElementById("tela-fundos").hidden = nome !== "fundos";
     document.getElementById("tela-pesquisa").hidden = nome !== "pesquisa";
     document.getElementById("tela-iptv").hidden = nome !== "iptv";
+    document.getElementById("tela-configuracoes").hidden =
+      nome !== "configuracoes";
+    document.getElementById("tela-parental").hidden = nome !== "parental";
     /* O menu superior só é visível dentro do app (não na seleção de perfis). */
     document.querySelector(".topbar").style.visibility =
       nome === "perfis" ? "hidden" : "visible";
@@ -314,7 +672,13 @@
       "nav-link focusable" + (nome === "inicio" ? " is-current" : "");
     document.getElementById("nav-iptv").className =
       "nav-link focusable" + (nome === "iptv" ? " is-current" : "");
+    document.getElementById("nav-configuracoes").className =
+      "nav-link focusable" +
+      (nome === "configuracoes" || nome === "parental" ? " is-current" : "");
     window.scrollTo(0, 0);
+    window.setTimeout(function () {
+      atualizarControlesFileiras(document);
+    }, 0);
   }
 
   /* ---------- Tela de Detalhes (Etapa 4) ---------- */
@@ -323,11 +687,41 @@
   var cardOrigemTela = null; /* Tela da qual os detalhes foram abertos */
 
   function abrirDetalhes(item, origem) {
+    if (window.DeltaflixParental && window.DeltaflixParental.isBlocked(item)) {
+      showMessage("Este conteúdo está oculto pelas proteções do perfil.");
+      return;
+    }
     detalheAtual = item;
     cardOrigem = origem || null;
+    cardOrigemRowId = null;
+    cardOrigemScrollLeft = null;
+    if (
+      origem &&
+      origem.className &&
+      origem.className.indexOf("poster-card") !== -1
+    ) {
+      var rowOrigem = origem.parentNode;
+      while (rowOrigem && rowOrigem.className !== "poster-row") {
+        rowOrigem = rowOrigem.parentNode;
+      }
+      if (rowOrigem) {
+        cardOrigemScrollLeft = rowOrigem.scrollLeft;
+        var secaoOrigem =
+          rowOrigem.parentNode && rowOrigem.parentNode.parentNode;
+        cardOrigemRowId =
+          secaoOrigem && secaoOrigem.getAttribute
+            ? secaoOrigem.getAttribute("data-row")
+            : null;
+      }
+    }
     cardOrigemTela = telaAtual;
-    var tipoRotulo =
-      item.tipo === "serie" ? "SÉRIE DEMONSTRATIVA" : "FILME DEMONSTRATIVO";
+    var tipoRotulo = item.iptvId
+      ? item.tipo === "serie"
+        ? "SÉRIE IPTV"
+        : "FILME IPTV"
+      : item.tipo === "serie"
+        ? "SÉRIE DEMONSTRATIVA"
+        : "FILME DEMONSTRATIVO";
     document.getElementById("det-tipo").innerHTML =
       "DESTAQUE <span>•</span> " + tipoRotulo;
     document.getElementById("det-titulo").textContent = item.titulo;
@@ -367,9 +761,31 @@
     }
     document.getElementById("det-generos").innerHTML = chipHtml;
 
-    /* Backdrop cinematográfico reutilizando o gradiente da capa. */
-    document.getElementById("det-backdrop").className =
-      "detalhes-backdrop detalhes-back-" + item.capa.replace("poster-", "");
+    /* Backdrop cinematográfico: cartaz real da lista IPTV quando disponível;
+     * caso contrário, gradiente reutilizando o tema da capa. */
+    var backdrop = document.getElementById("det-backdrop");
+    var backdropImg = document.getElementById("det-backdrop-img");
+    if (item.imagem && /^https?:\/\//i.test(item.imagem)) {
+      if (!backdropImg) {
+        backdropImg = document.createElement("img");
+        backdropImg.id = "det-backdrop-img";
+        backdropImg.className = "det-backdrop-img";
+        backdropImg.alt = "";
+        backdropImg.onerror = function () {
+          this.hidden = true;
+        };
+        backdrop.appendChild(backdropImg);
+      }
+      backdropImg.src = item.imagem;
+      backdropImg.hidden = false;
+    } else if (backdropImg) {
+      backdropImg.hidden = true;
+    }
+    backdrop.className =
+      "detalhes-backdrop" +
+      (item.imagem
+        ? " detalhes-back-imagem"
+        : " detalhes-back-" + item.capa.replace("poster-", ""));
 
     atualizarBotaoLista();
     renderEstrelas();
@@ -405,11 +821,11 @@
     sincronizarLista();
     if (adicionado) {
       showMessage(
-        "“" + detalheAtual.titulo + "” adicionado à sua lista desta sessão.",
+        "“" + detalheAtual.titulo + "” adicionado à sua lista desta sessão."
       );
     } else {
       showMessage(
-        "“" + detalheAtual.titulo + "” removido da sua lista desta sessão.",
+        "“" + detalheAtual.titulo + "” removido da sua lista desta sessão."
       );
     }
     atualizarBotaoLista();
@@ -468,7 +884,7 @@
             nota +
             " estrela" +
             (nota > 1 ? "s" : "") +
-            ".",
+            "."
     );
     var alvo = nota > 0 ? nota : 1;
     var estrela = document.querySelector('.estrela[data-nota="' + alvo + '"]');
@@ -481,6 +897,8 @@
     var volta = cardOrigem;
     var voltaId =
       volta && volta.getAttribute ? volta.getAttribute("data-id") : null;
+    var origemRowId = cardOrigemRowId;
+    var origemScrollLeft = cardOrigemScrollLeft;
     detalheAtual = null;
     mostrarTela(cardOrigemTela || "inicio");
     /* O card pode ter sido recriado pela renderização da lista — re-localiza. */
@@ -496,7 +914,57 @@
     } else {
       focusElement(document.getElementById("nav-home"));
     }
+    if (voltaId && typeof origemScrollLeft === "number") {
+      var rowRetorno = null;
+      var secoesRetorno = document.querySelectorAll(
+        "#rows-container .catalog-row"
+      );
+      var ri;
+      for (ri = 0; ri < secoesRetorno.length; ri += 1) {
+        if (
+          origemRowId &&
+          secoesRetorno[ri].getAttribute("data-row") === origemRowId
+        ) {
+          rowRetorno = secoesRetorno[ri].querySelector(".poster-row");
+          break;
+        }
+      }
+      if (!rowRetorno && volta && volta.parentNode) {
+        rowRetorno = volta.parentNode;
+        while (rowRetorno && rowRetorno.className !== "poster-row") {
+          rowRetorno = rowRetorno.parentNode;
+        }
+      }
+      if (rowRetorno) {
+        var wrapperRetorno = rowRetorno.parentNode;
+        if (
+          origemScrollLeft > 2 &&
+          wrapperRetorno.className.indexOf("has-more-left") === -1
+        ) {
+          wrapperRetorno.className += " has-more-left";
+        }
+        rowRetorno.scrollLeft = Math.max(0, origemScrollLeft);
+        atualizarControleFileira(wrapperRetorno, rowRetorno);
+        rowRetorno.scrollLeft = Math.max(
+          0,
+          Math.min(
+            rowRetorno.scrollWidth - rowRetorno.clientWidth,
+            origemScrollLeft
+          )
+        );
+        atualizarControleFileira(rowRetorno.parentNode, rowRetorno);
+        var cardRetorno =
+          volta && document.contains(volta)
+            ? volta
+            : document.querySelector('[data-id="' + voltaId + '"]');
+        if (cardRetorno) {
+          garantirCardVisivel(rowRetorno, cardRetorno);
+        }
+      }
+    }
     cardOrigem = null;
+    cardOrigemRowId = null;
+    cardOrigemScrollLeft = null;
     cardOrigemTela = null;
   }
 
@@ -551,29 +1019,29 @@
     /* Filmes do gênero */
     var filmes = window.DeltaflixData.ordenarPor(
       "popularidade",
-      window.DeltaflixData.porGenero(genero, "filme"),
+      window.DeltaflixData.porGenero(genero, "filme")
     );
     if (filmes.length > 0) {
       conteiner.appendChild(
         criarFileira(
           genero + " — Filmes",
           "FILMES · ORDENADOS POR POPULARIDADE",
-          filmes,
-        ),
+          filmes
+        )
       );
     }
     /* Séries do gênero */
     var series = window.DeltaflixData.ordenarPor(
       "popularidade",
-      window.DeltaflixData.porGenero(genero, "serie"),
+      window.DeltaflixData.porGenero(genero, "serie")
     );
     if (series.length > 0) {
       conteiner.appendChild(
         criarFileira(
           genero + " — Séries",
           "SÉRIES · ORDENADAS POR POPULARIDADE",
-          series,
-        ),
+          series
+        )
       );
     }
 
@@ -620,7 +1088,7 @@
     showMessage(
       adicionado
         ? "“" + idNome(id) + "” adicionado à sua lista desta sessão."
-        : "“" + idNome(id) + "” removido da sua lista desta sessão.",
+        : "“" + idNome(id) + "” removido da sua lista desta sessão."
     );
     /* Re-renderiza Minha lista mantendo o foco no elemento atual. */
     var focado = document.activeElement;
@@ -629,7 +1097,7 @@
       focusElement(focado);
     } else if (focado && focado.getAttribute("data-id")) {
       var novo = document.querySelector(
-        '[data-id="' + focado.getAttribute("data-id") + '"]',
+        '[data-id="' + focado.getAttribute("data-id") + '"]'
       );
       if (novo) {
         focusElement(novo);
@@ -645,6 +1113,18 @@
   function handleCard(id, origem) {
     var item = window.DeltaflixData.porId(id);
     if (!item) {
+      return;
+    }
+    /* Item da lista IPTV com stream pronto: reproduz direto pelo AVPlay. */
+    if (item.iptvId && item.urlStream && item.urlStream.indexOf("/") !== -1) {
+      if (window.DeltaflixPlayer) {
+        window.DeltaflixPlayer.iniciar(
+          [item],
+          item,
+          {},
+          { tipo: item.tipo === "serie" ? "SÉRIE IPTV" : "FILME IPTV" }
+        );
+      }
       return;
     }
     /* Etapa 4: Enter em qualquer card abre a tela de detalhes. */
@@ -666,11 +1146,11 @@
             heroAtual.titulo +
             "” (" +
             heroAtual.ano +
-            ") — demonstrativo, sem reprodução conectada.",
+            ") — demonstrativo, sem reprodução conectada."
         );
       } else {
         showMessage(
-          "Detalhes demonstrativos. Nenhum serviço de streaming está conectado.",
+          "Detalhes demonstrativos. Nenhum serviço de streaming está conectado."
         );
       }
     } else if (action === "list") {
@@ -681,7 +1161,7 @@
       fecharDetalhes();
     } else if (action === "demo-aviso") {
       showMessage(
-        "Conteúdo demonstrativo — nenhum serviço de streaming conectado.",
+        "Conteúdo demonstrativo — nenhum serviço de streaming conectado."
       );
     } else if (action === "voltar-generos") {
       voltarExplorar();
@@ -705,14 +1185,91 @@
       abrirTelaPesquisa();
     } else if (action === "fundos") {
       abrirTelaFundos();
+    } else if (action === "abrir-configuracoes") {
+      mostrarTela("configuracoes");
+      focusElement(
+        document.querySelector(
+          "#tela-configuracoes [data-action='abrir-parental']"
+        )
+      );
+    } else if (action === "voltar-configuracoes") {
+      mostrarTela("configuracoes");
+      focusElement(
+        document.querySelector(
+          "#tela-configuracoes [data-action='abrir-parental']"
+        )
+      );
     } else if (action === "abrir-iptv") {
       mostrarTela("iptv");
       window.DeltaflixIPTV.abrir();
       focusElement(
         document.getElementById(
-          window.DeltaflixIPTV.modoAtual() === "m3u" ? "iptv-nome-m3u" : "iptv-nome"
+          window.DeltaflixIPTV.modoAtual() === "m3u"
+            ? "iptv-nome-m3u"
+            : "iptv-nome"
         )
       );
+    } else if (action === "abrir-parental") {
+      abrirControleParental(null);
+    } else if (action === "parental-create-pin") {
+      var novoPin = document.getElementById("parental-pin-new").value;
+      var confirmaPin = document.getElementById("parental-pin-confirm").value;
+      window.DeltaflixParental.createPin(
+        novoPin,
+        confirmaPin,
+        function (ok, mensagem) {
+          document.getElementById("parental-pin-new").value = "";
+          document.getElementById("parental-pin-confirm").value = "";
+          statusParental(mensagem);
+          mostrarPainelParental();
+          if (ok) {
+            focusElement(document.getElementById("parental-pin-entry"));
+          }
+        }
+      );
+    } else if (action === "parental-unlock") {
+      var pinEntrada = document.getElementById("parental-pin-entry").value;
+      document.getElementById("parental-pin-entry").value = "";
+      window.DeltaflixParental.unlock(pinEntrada, function (ok, mensagem) {
+        statusParental(mensagem);
+        if (ok && perfilPendenteAposPin) {
+          var trocarPara = perfilPendenteAposPin;
+          perfilPendenteAposPin = null;
+          selecionarPerfilUI(trocarPara);
+          return;
+        }
+        mostrarPainelParental();
+        if (ok) {
+          focusElement(document.getElementById("parental-global-adult"));
+        }
+      });
+    } else if (action === "parental-save") {
+      var perfilSegurancaId = perfilParentalSelecionado;
+      if (!perfilSegurancaId) {
+        statusParental(
+          "Selecione um perfil para configurar as restrições individuais."
+        );
+        return;
+      }
+      window.DeltaflixParental.setSettings(
+        document.getElementById("parental-global-adult").checked,
+        document.getElementById("parental-global-unknown").checked,
+        perfilSegurancaId,
+        document.getElementById("parental-child-enabled").checked,
+        document.getElementById("parental-max-age").value,
+        document.getElementById("parental-child-unknown").checked,
+        function (ok, mensagem) {
+          statusParental(mensagem);
+          if (ok) {
+            revalidarCatalogosParental();
+          }
+          mostrarPainelParental();
+        }
+      );
+    } else if (action === "parental-lock") {
+      window.DeltaflixParental.lock();
+      mostrarPainelParental();
+      focusElement(document.getElementById("parental-pin-entry"));
     } else if (action === "conectar-iptv") {
       window.DeltaflixIPTV.conectar();
     } else if (action === "salvar-iptv") {
@@ -783,6 +1340,20 @@
       focusElement(document.getElementById("nav-home"));
       return;
     }
+    if (telaAtual === "parental") {
+      mostrarTela("configuracoes");
+      focusElement(
+        document.querySelector(
+          "#tela-configuracoes [data-action='abrir-parental']"
+        )
+      );
+      return;
+    }
+    if (telaAtual === "configuracoes") {
+      mostrarTela("inicio");
+      focusElement(document.getElementById("nav-home"));
+      return;
+    }
     if (telaAtual === "iptv") {
       mostrarTela("inicio");
       focusElement(document.getElementById("nav-home"));
@@ -810,7 +1381,7 @@
           document.contains(cardOrigem) &&
           cardOrigem.offsetParent !== null
           ? cardOrigem
-          : document.getElementById("nav-home"),
+          : document.getElementById("nav-home")
       );
       cardOrigem = null;
       return;
@@ -825,6 +1396,66 @@
 
   /* ---------- Eventos ---------- */
 
+  /* Registro dinâmico de teclas NÃO obrigatórias, conforme a documentação oficial
+   * Samsung (TVInputDevice API / Remote Control):
+   * - Teclas obrigatórias (ArrowLeft/Right/Up/Down, Enter, Back) são nativas e NÃO
+   *   aparecem em getSupportedKeys(); não devem ser registradas.
+   * - getSupportedKeys() retorna somente as teclas que podem ser registradas.
+   * - Cada registerKey() é envolvido em try/catch (SecurityError se o privilégio
+   *   tv.inputdevice não estiver declarado; UnknownError em outros casos).
+   * - O privilégio http://tizen.org/privilege/tv.inputdevice está no config.xml.
+   * Referência: https://developer.samsung.com/smarttv/develop/api-references/
+   * tizen-web-device-api-references/tvinputdevice-api.html */
+  function registrarTeclasSuportadas() {
+    if (typeof tizen === "undefined" || !tizen.tvinputdevice) {
+      return;
+    }
+    var suportadas = [];
+    try {
+      if (typeof tizen.tvinputdevice.getSupportedKeys === "function") {
+        suportadas = tizen.tvinputdevice.getSupportedKeys() || [];
+      }
+    } catch (eSuportadas) {
+      /* SecurityError (privilégio ausente) ou UnknownError: segue sem registro. */
+      return;
+    }
+    var obrigatorias = {
+      ArrowLeft: true,
+      ArrowRight: true,
+      ArrowUp: true,
+      ArrowDown: true,
+      Enter: true,
+      Back: true,
+    };
+    for (var ti = 0; ti < suportadas.length; ti += 1) {
+      var nome = suportadas[ti] && suportadas[ti].name;
+      if (!nome || obrigatorias[nome]) {
+        continue;
+      }
+      try {
+        if (typeof tizen.tvinputdevice.registerKey === "function") {
+          tizen.tvinputdevice.registerKey(nome);
+        }
+      } catch (eTecla) {
+        /* Falha por tecla individual: ignora e segue para as demais. */
+      }
+    }
+  }
+  /* Inicialização de foco compatível com Samsung Tizen 4.0. */
+  if (document.body) {
+    document.body.setAttribute("tabindex", "-1");
+    var focoInicial = document.activeElement;
+
+    if (
+      !focoInicial ||
+      focoInicial === document.body ||
+      focoInicial === document.documentElement
+    ) {
+      document.body.focus();
+    }
+  }
+
+  registrarTeclasSuportadas();
   document.addEventListener("click", function (event) {
     var target = event.target;
     while (target && target !== document) {
@@ -847,6 +1478,25 @@
       /* Etapa 5: seleção de perfil e de avatar/tema no modal. */
       if (target.hasAttribute && target.hasAttribute("data-perfil-selecao")) {
         selecionarPerfilUI(target.getAttribute("data-perfil-selecao"));
+        return;
+      }
+      if (target.hasAttribute && target.hasAttribute("data-parental-profile")) {
+        perfilParentalSelecionado = target.getAttribute(
+          "data-parental-profile"
+        );
+        mostrarPainelParental();
+        var profileButtons = document.querySelectorAll(
+          "[data-parental-profile]"
+        );
+        for (var pi = 0; pi < profileButtons.length; pi += 1) {
+          if (
+            profileButtons[pi].getAttribute("data-parental-profile") ===
+            perfilParentalSelecionado
+          ) {
+            focusElement(profileButtons[pi]);
+            break;
+          }
+        }
         return;
       }
       if (
@@ -890,6 +1540,16 @@
         selecionarCategoriaFundos(target.getAttribute("data-fundo-cat"));
         return;
       }
+      if (target.hasAttribute && target.hasAttribute("data-row-arrow")) {
+        var rowTarget = document.getElementById(
+          target.getAttribute("data-row-target")
+        );
+        moverFileira(
+          rowTarget,
+          target.getAttribute("data-row-arrow") === "right" ? 1 : -1
+        );
+        return;
+      }
       if (
         target.hasAttribute &&
         (target.hasAttribute("data-filtro-tipo") ||
@@ -920,11 +1580,22 @@
     }
   });
 
-  document.addEventListener("keydown", function (event) {
+  document.body.addEventListener("keydown", function (event) {
     var key = event.key;
     var code = event.keyCode || event.which;
     var direction = null;
     var active = document.activeElement;
+
+    if (
+      active &&
+      ((active.tagName === "INPUT" &&
+        active.type !== "checkbox" &&
+        active.type !== "radio" &&
+        !active.readOnly) ||
+        active.tagName === "SELECT")
+    ) {
+      return; /* Deixa setas/Enter para edição de texto e controles nativos, como PIN e limite etário. */
+    }
 
     if (key === "ArrowLeft" || code === 37) {
       direction = "left";
@@ -938,6 +1609,38 @@
 
     if (direction) {
       event.preventDefault();
+      if (
+        active &&
+        active.className &&
+        active.className.indexOf("poster-card") !== -1 &&
+        (direction === "left" || direction === "right")
+      ) {
+        var row = active.parentNode;
+        if (
+          row &&
+          row.querySelectorAll &&
+          window.DeltaflixCarousel &&
+          typeof window.DeltaflixCarousel.nextIndex === "function"
+        ) {
+          var cards = row.querySelectorAll(".poster-card");
+          var currentIndex = -1;
+          for (var ci = 0; ci < cards.length; ci += 1) {
+            if (cards[ci] === active) {
+              currentIndex = ci;
+              break;
+            }
+          }
+          var nextIndex = window.DeltaflixCarousel.nextIndex(
+            currentIndex,
+            direction,
+            cards.length
+          );
+          if (nextIndex >= 0) {
+            focusElement(cards[nextIndex]);
+          }
+          return;
+        }
+      }
       moveFocus(direction);
       return;
     }
@@ -999,7 +1702,10 @@
       card.setAttribute("data-perfil-selecao", p.id);
       card.setAttribute("role", "button");
       card.setAttribute("tabindex", "0");
-      card.setAttribute("aria-label", "Perfil " + p.nome + ", avatar " + av.nome);
+      card.setAttribute(
+        "aria-label",
+        "Perfil " + p.nome + ", avatar " + av.nome
+      );
       card.innerHTML =
         '<span class="perfil-avatar-grande' +
         (av.animado ? " animado" : "") +
@@ -1047,6 +1753,23 @@
   function selecionarPerfilUI(id) {
     var P = window.DeltaflixPerfis;
     var anterior = P.perfilAtivo();
+    var parental = window.DeltaflixParental;
+    var regraAnterior =
+      anterior && parental ? parental.profilePolicy(anterior.id) : null;
+    if (
+      anterior &&
+      anterior.id !== id &&
+      regraAnterior &&
+      regraAnterior.child &&
+      !parental.adminUnlocked()
+    ) {
+      perfilPendenteAposPin = id;
+      abrirControleParental(id);
+      document.getElementById("parental-status").textContent =
+        "Trocar de um perfil infantil para outro perfil exige o PIN administrativo.";
+      focusElement(document.getElementById("parental-pin-entry"));
+      return;
+    }
     var p = P.selecionarPerfil(id);
     if (!p) {
       return;
@@ -1060,10 +1783,235 @@
     showMessage(
       anterior && anterior.id !== id
         ? "Perfil ativo: " + p.nome + "."
-        : "Bem-vindo de volta, " + p.nome + ".",
+        : "Bem-vindo de volta, " + p.nome + "."
     );
     focusElement(document.getElementById("nav-home"));
-    if (!anterior && window.DeltaflixIPTV) { window.DeltaflixIPTV.autoConectar(); }
+    if (parental) {
+      parental.lock();
+    }
+    perfilPendenteAposPin = null;
+    if (!anterior && window.DeltaflixIPTV) {
+      window.DeltaflixIPTV.autoConectar();
+    }
+  }
+
+  function statusParental(texto) {
+    var el = document.getElementById("parental-status");
+    if (el) {
+      el.textContent = texto;
+    }
+  }
+
+  /* Lista de perfis com estado Permitido/Bloqueado. Em ambientes sem KeyManager
+   * é exibida em somente leitura, para avaliação visual da interface. */
+  function renderListaPerfisParental(P) {
+    var profiles = window.DeltaflixPerfis.perfis();
+    var active = window.DeltaflixPerfis.perfilAtivo();
+    var selected = null;
+    var profileList = document.getElementById("parental-profile-list");
+    var i;
+    for (i = 0; i < profiles.length; i += 1) {
+      if (profiles[i].id === perfilParentalSelecionado) {
+        selected = profiles[i];
+        break;
+      }
+    }
+    if (!selected) {
+      selected = active || profiles[0] || null;
+      perfilParentalSelecionado = selected ? selected.id : null;
+    }
+    profileList.innerHTML = "";
+    var perfis = window.DeltaflixPerfis;
+    for (i = 0; i < profiles.length; i += 1) {
+      var profile = profiles[i];
+      var adultBlocked = P.adultStatus(profile.id) === "Bloqueado";
+      var profileButton = document.createElement("button");
+      profileButton.type = "button";
+      profileButton.className =
+        "parental-profile-row focusable" +
+        (profile.id === perfilParentalSelecionado ? " is-selected" : "");
+      profileButton.setAttribute("data-parental-profile", profile.id);
+      profileButton.setAttribute(
+        "aria-pressed",
+        profile.id === perfilParentalSelecionado ? "true" : "false"
+      );
+      if (!P.state().available) {
+        profileButton.disabled = true;
+        profileButton.className =
+          "parental-profile-row" +
+          (profile.id === perfilParentalSelecionado ? " is-selected" : "");
+      }
+      var avatar = perfis.avatarPorId(profile.avatar);
+      var profileAvatar = document.createElement("img");
+      profileAvatar.className = "parental-profile-avatar";
+      profileAvatar.src = avatar.arquivo;
+      profileAvatar.alt = "";
+      var profileName = document.createElement("span");
+      profileName.className = "parental-profile-name";
+      profileName.textContent =
+        profile.nome + (active && active.id === profile.id ? " · ativo" : "");
+      var profileState = document.createElement("span");
+      profileState.className =
+        "parental-profile-state" +
+        (adultBlocked ? " is-blocked" : " is-allowed");
+      profileState.textContent = adultBlocked
+        ? "Adulto: Bloqueado"
+        : "Adulto: Permitido";
+      profileButton.appendChild(profileAvatar);
+      profileButton.appendChild(profileName);
+      profileButton.appendChild(profileState);
+      profileList.appendChild(profileButton);
+    }
+    return selected;
+  }
+
+  function mostrarPainelParental() {
+    var P = window.DeltaflixParental;
+    var state = P.state();
+    document.getElementById("parental-setup").hidden =
+      state.configured || !state.available;
+    document.getElementById("parental-unlock").hidden =
+      !state.configured || state.unlocked;
+    /* Sem KeyManager a seção fica visível em somente leitura (avaliação visual). */
+    var somenteLeitura = !state.available;
+    document.getElementById("parental-admin").hidden =
+      !state.unlocked && !somenteLeitura;
+    if (!state.available) {
+      /* Diagnóstico separado por causa; não esconde a verificação. */
+      var cryptoOk = !!(
+        window.crypto &&
+        window.crypto.subtle &&
+        window.crypto.getRandomValues
+      );
+      var tizenOk = !!(
+        window.tizen &&
+        window.tizen.keymanager &&
+        window.tizen.keymanager.saveData
+      );
+      var motivo;
+      if (!cryptoOk && !tizenOk) {
+        motivo =
+          "KeyManager do Tizen e Web Crypto indisponíveis neste ambiente. O PIN não pode ser configurado com segurança aqui; a interface pode ser avaliada visualmente.";
+      } else if (!tizenOk) {
+        motivo =
+          "KeyManager do Tizen indisponível neste ambiente (fora da TV). O PIN não pode ser salvo com segurança; a interface pode ser avaliada visualmente.";
+      } else {
+        motivo =
+          "Web Crypto indisponível neste ambiente. O PIN não pode ser derivado com PBKDF2 aqui.";
+      }
+      statusParental(motivo);
+      /* Somente leitura: perfis e estados visíveis, sem edição nem PIN. */
+      renderListaPerfisParental(P);
+      var globals = [
+        "parental-global-adult",
+        "parental-global-unknown",
+        "parental-child-enabled",
+        "parental-max-age",
+        "parental-child-unknown",
+      ];
+      for (var gi = 0; gi < globals.length; gi += 1) {
+        var g = document.getElementById(globals[gi]);
+        if (g) {
+          g.disabled = true;
+          g.checked = false;
+        }
+      }
+      var saveBtns = document.querySelectorAll(
+        "#parental-admin [data-action='parental-save'], #parental-admin [data-action='parental-lock']"
+      );
+      for (var bi = 0; bi < saveBtns.length; bi += 1) {
+        saveBtns[bi].disabled = true;
+      }
+      document.getElementById("parental-profile-title").textContent =
+        "Restrições por perfil";
+      return;
+    }
+    if (!state.configured) {
+      statusParental(
+        "Crie o PIN administrativo antes de configurar ou entregar perfis infantis."
+      );
+      return;
+    }
+    if (!state.unlocked) {
+      statusParental(
+        "As proteções estão bloqueadas para edição. Digite o PIN administrativo."
+      );
+      return;
+    }
+    var selected = renderListaPerfisParental(P);
+    var globals = [
+      "parental-global-adult",
+      "parental-global-unknown",
+      "parental-child-enabled",
+      "parental-max-age",
+      "parental-child-unknown",
+    ];
+    for (var gi = 0; gi < globals.length; gi += 1) {
+      var g = document.getElementById(globals[gi]);
+      if (g) {
+        g.disabled = false;
+      }
+    }
+    var saveBtns = document.querySelectorAll(
+      "#parental-admin [data-action='parental-save'], #parental-admin [data-action='parental-lock']"
+    );
+    for (var bi = 0; bi < saveBtns.length; bi += 1) {
+      saveBtns[bi].disabled = false;
+    }
+    document.getElementById("parental-global-adult").checked =
+      state.globalBlockAdult;
+    document.getElementById("parental-global-unknown").checked =
+      state.blockUnratedGlobal;
+    document.getElementById("parental-profile-title").textContent = selected
+      ? "Restrições de " + selected.nome
+      : "Restrições por perfil";
+    var policy = selected
+      ? P.profilePolicy(selected.id)
+      : { child: false, maxAge: 12, blockUnknown: true };
+    document.getElementById("parental-child-enabled").checked = policy.child;
+    document.getElementById("parental-max-age").value = String(policy.maxAge);
+    document.getElementById("parental-child-unknown").checked =
+      policy.blockUnknown;
+    document.getElementById("parental-max-age").disabled =
+      !selected || !policy.child;
+    document.getElementById("parental-child-unknown").disabled =
+      !selected || !policy.child;
+    statusParental(
+      "Administração desbloqueada por tempo limitado. As alterações são salvas no KeyManager."
+    );
+  }
+
+  function abrirControleParental(perfilPendente) {
+    perfilPendenteAposPin = perfilPendente || null;
+    var active = window.DeltaflixPerfis.perfilAtivo();
+    perfilParentalSelecionado = active ? active.id : null;
+    window.DeltaflixParental.lock();
+    window.DeltaflixParental.load();
+    mostrarTela("parental");
+    mostrarPainelParental();
+    var state = window.DeltaflixParental.state();
+    focusElement(
+      document.getElementById(
+        !state.configured ? "parental-pin-new" : "parental-pin-entry"
+      )
+    );
+  }
+
+  function revalidarCatalogosParental() {
+    renderFileiras();
+    if (generoAberto) {
+      abrirGenero(generoAberto);
+    }
+    var termo = document.getElementById("inp-pesquisa").value;
+    if (termo) {
+      executarPesquisaGlobal(termo);
+    }
+    if (detalheAtual && window.DeltaflixParental.isBlocked(detalheAtual)) {
+      fecharDetalhes();
+    }
+    if (window.DeltaflixIPTV) {
+      window.DeltaflixIPTV.voltarALista();
+    }
   }
 
   function atualizarPerfilAtivoUI() {
@@ -1073,8 +2021,14 @@
     if (chip && p) {
       var av = P.avatarPorId(p.avatar);
       chip.querySelector(".profile-avatar").innerHTML =
-        '<img src="' + av.arquivo + '" alt="" onerror="this.onerror=null;this.src=&quot;img/avatares/avatar-fallback.svg&quot;" />';
+        '<img src="' +
+        av.arquivo +
+        '" alt="" onerror="this.onerror=null;this.src=&quot;img/avatares/avatar-fallback.svg&quot;" />';
       chip.querySelector(".profile-label").textContent = p.nome;
+      chip.setAttribute(
+        "aria-label",
+        "Trocar de perfil; perfil ativo " + p.nome
+      );
     }
     var btnTrocar = document.getElementById("btn-trocar-perfil");
     if (btnTrocar) {
@@ -1221,7 +2175,7 @@
     }
     if (lista.length <= 1) {
       showMessage(
-        "Não é possível excluir o último perfil. Crie outro primeiro.",
+        "Não é possível excluir o último perfil. Crie outro primeiro."
       );
       return;
     }
@@ -1341,7 +2295,7 @@
     renderGradeFundos();
     var f = F.fundoDoPerfil();
     document.getElementById("rng-escuro").value = Math.round(
-      f.escurecimento * 100,
+      f.escurecimento * 100
     );
     document.getElementById("rng-camada").value = Math.round(f.camada * 100);
     mostrarTela("fundos");
@@ -1551,8 +2505,8 @@
           termo +
           "”",
         "PESQUISA GLOBAL",
-        resultados,
-      ),
+        resultados
+      )
     );
     var primeiro = cont.querySelector(".poster-card");
     if (primeiro) {
@@ -1578,7 +2532,7 @@
       generoAberto,
       termo,
       filtroGeneroTipo,
-      filtroGeneroAno,
+      filtroGeneroAno
     );
     var cont = document.getElementById("genre-rows");
     cont.innerHTML = "";
@@ -1596,12 +2550,12 @@
     }
     if (filmes.length) {
       cont.appendChild(
-        criarFileira(generoAberto + " — Filmes", "FILMES", filmes),
+        criarFileira(generoAberto + " — Filmes", "FILMES", filmes)
       );
     }
     if (series.length) {
       cont.appendChild(
-        criarFileira(generoAberto + " — Séries", "SÉRIES", series),
+        criarFileira(generoAberto + " — Séries", "SÉRIES", series)
       );
     }
     var primeiro = cont.querySelector(".poster-card");
@@ -1619,7 +2573,7 @@
         "aria-pressed",
         botoesTipo[i].getAttribute("data-filtro-tipo") === filtroGeneroTipo
           ? "true"
-          : "false",
+          : "false"
       );
     }
     for (i = 0; i < botoesAno.length; i += 1) {
@@ -1627,7 +2581,7 @@
         "aria-pressed",
         botoesAno[i].getAttribute("data-filtro-ano") === filtroGeneroAno
           ? "true"
-          : "false",
+          : "false"
       );
     }
     executarPesquisaGenero();
@@ -1641,10 +2595,107 @@
     showMessage("Filtros limpos.");
   }
 
+  /* ---------- Integração do catálogo IPTV na interface principal ---------- */
+
+  /* Converte itens Xtream (filmes/séries) para o formato dos cards da home.
+   * Não descarta nada: canais ao vivo permanecem no módulo IPTV; os VOD
+   * ganham fileiras na home com cartazes individuais. */
+  function itemIptvParaCard(item, tipo) {
+    return {
+      id: "iptv-" + tipo + "-" + item.id,
+      iptvId: item.id,
+      iptvTipo: tipo,
+      titulo: item.nome,
+      descricao: item.sinopse || "",
+      classificacao: item.classificacao || "—",
+      ano: item.ano || "—",
+      categoria: item.genero || item.categoria || "IPTV",
+      duracao: item.duracao || "",
+      capa: "poster-" + (((String(item.id).charCodeAt(0) || 65) % 6) + 1),
+      imagem: item.poster || "",
+      tipo: tipo === "serie" ? "serie" : "filme",
+      urlStream: item.url || "",
+    };
+  }
+
+  function integrarCatalogoIptvNaHome() {
+    var iptv = window.DeltaflixIPTV;
+    var catalogo = iptv && iptv.catalogoAtual ? iptv.catalogoAtual() : null;
+    if (!catalogo) {
+      return;
+    }
+    var dados = window.DeltaflixData;
+    var i;
+    if (catalogo.filmes && catalogo.filmes.length) {
+      var filmes = [];
+      for (i = 0; i < catalogo.filmes.length && i < 200; i += 1) {
+        filmes.push(itemIptvParaCard(catalogo.filmes[i], "filme"));
+      }
+      dados.filmesIptv = function () {
+        return window.DeltaflixParental.filter(filmes);
+      };
+      inserirFileiraIptv(
+        {
+          id: "iptv-filmes",
+          titulo: "Filmes da sua lista",
+          kicker: "CATÁLOGO IPTV",
+          fonte: "filmesIptv",
+        },
+        3
+      );
+    }
+    if (catalogo.series && catalogo.series.length) {
+      var series = [];
+      for (i = 0; i < catalogo.series.length && i < 200; i += 1) {
+        series.push(itemIptvParaCard(catalogo.series[i], "serie"));
+      }
+      dados.seriesIptv = function () {
+        return window.DeltaflixParental.filter(series);
+      };
+      inserirFileiraIptv(
+        {
+          id: "iptv-series",
+          titulo: "Séries da sua lista",
+          kicker: "CATÁLOGO IPTV",
+          fonte: "seriesIptv",
+        },
+        4
+      );
+    }
+  }
+
+  /* Insere uma fileira IPTV na lista de fileiras da home (idempotente). */
+  function inserirFileiraIptv(fileira, posicao) {
+    var lista = window.DeltaflixData.fileiras;
+    var i;
+    for (i = 0; i < lista.length; i += 1) {
+      if (lista[i].id === fileira.id) {
+        return;
+      }
+    }
+    lista.splice(Math.min(posicao, lista.length), 0, fileira);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     var P = window.DeltaflixPerfis;
+    window.DeltaflixParental.load();
     P.carregarGarantido();
+    var storageState = P.estadoPersistencia();
+    if (storageState.recoveryRequired) {
+      avisouFalhaPersistenciaPerfil = true;
+      showMessage(
+        storageState.recoveryCopyAvailable
+          ? "Dados do perfil inválidos: o original foi preservado e uma cópia local foi criada para recuperação."
+          : "Dados do perfil inválidos: o original foi preservado, mas a cópia auxiliar não pôde ser criada."
+      );
+    } else if (storageState.writeFailed) {
+      avisouFalhaPersistenciaPerfil = true;
+      showMessage(
+        "Não foi possível salvar os dados do perfil. Verifique o armazenamento local."
+      );
+    }
     window.DeltaflixIPTV.restaurarCatalogo();
+    integrarCatalogoIptvNaHome();
     renderFileiras();
     var destaque = window.DeltaflixData.destaques()[0];
     if (destaque) {
@@ -1662,6 +2713,14 @@
       mostrarTela("inicio");
       focusElement(document.getElementById("nav-home"));
       window.DeltaflixIPTV.autoConectar();
+    }
+  });
+
+  document.addEventListener("change", function (event) {
+    if (event.target && event.target.id === "parental-child-enabled") {
+      var enabled = !!event.target.checked;
+      document.getElementById("parental-max-age").disabled = !enabled;
+      document.getElementById("parental-child-unknown").disabled = !enabled;
     }
   });
 
@@ -1688,5 +2747,27 @@
     } else if (alvo && alvo.id === "inp-pesquisa-genero") {
       tecladoAtivo = alvo;
     }
+  });
+
+  document.addEventListener("click", function () {
+    window.setTimeout(function () {
+      if (avisouFalhaPersistenciaPerfil || !window.DeltaflixPerfis) {
+        return;
+      }
+      var storageState = window.DeltaflixPerfis.estadoPersistencia();
+      if (storageState.recoveryRequired) {
+        avisouFalhaPersistenciaPerfil = true;
+        showMessage(
+          storageState.recoveryCopyAvailable
+            ? "Dados do perfil inválidos: o original foi preservado e uma cópia local foi criada."
+            : "Dados do perfil inválidos: o original foi preservado, mas a cópia auxiliar falhou."
+        );
+      } else if (storageState.writeFailed) {
+        avisouFalhaPersistenciaPerfil = true;
+        showMessage(
+          "Armazenamento local indisponível ou cheio. A alteração pode valer só nesta sessão."
+        );
+      }
+    }, 0);
   });
 })();
