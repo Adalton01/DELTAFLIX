@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>DELTAFLIX</title>
+  <style>
+    :root { --bg: #0c0f14; --card: #171c26; --accent: #e50914; --txt: #f3f5f8; --muted: #9aa4b2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: var(--bg); color: var(--txt); }
+    header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 14px 24px; background: #12161f; border-bottom: 1px solid #242b3a; position: sticky; top: 0; z-index: 20; }
+    .brand { font-weight: 700; letter-spacing: 1.5px; color: var(--accent); font-size: 20px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tabs button, .btn, .search-input, .iptv-input { background: #232a3a; color: var(--txt); border: 2px solid transparent; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .tabs button.active { border-color: var(--accent); background: #2d181c; font-weight: 700; }
+    .btn.primary { background: var(--accent); font-weight: 700; }
+    .focusable:focus, .btn:focus, .search-input:focus, .iptv-input:focus { outline: none; border-color: #ffffff; box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.55); }
+    main { padding: 22px 24px; max-width: 1400px; margin: 0 auto; }
+    .row-title { margin: 0 0 12px; font-size: 18px; display: flex; align-items: center; justify-content: space-between; }
+    .row-count { font-size: 13px; color: var(--muted); font-weight: 400; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 16px; margin-bottom: 26px; }
+    .card { background: var(--card); border-radius: 8px; padding: 12px; border: 2px solid transparent; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .thumb { height: 112px; border-radius: 6px; background: linear-gradient(135deg, #253047, #131720); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; text-align: center; }
+    .badge { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #fda4af; background: rgba(229, 9, 20, 0.22); padding: 2px 8px; border-radius: 999px; }
+    .card-title { margin: 8px 0 2px; font-size: 15px; line-height: 1.25; }
+    .meta { color: var(--muted); font-size: 12px; }
+    .stars { color: #fbbf24; font-size: 18px; letter-spacing: 2px; }
+    .search-bar { display: flex; gap: 10px; margin-bottom: 18px; max-width: 520px; }
+    .search-input { flex: 1; cursor: text; }
+    #detail-modal { position: fixed; inset: 0; background: rgba(6, 9, 14, 0.92); display: none; align-items: center; justify-content: center; z-index: 80; padding: 24px; }
+    #detail-modal.open { display: flex; }
+    .detail-card { width: min(760px, 100%); background: #141923; border: 1px solid #2b3446; border-radius: 10px; padding: 24px; display: grid; gap: 14px; }
+    .detail-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .sinopse { margin: 0; color: #dbe2ec; line-height: 1.5; font-size: 15px; }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    #player-stage { position: fixed; inset: 0; background: #000; display: none; flex-direction: column; z-index: 99; }
+    #player-stage.open { display: flex; }
+    .video-wrap { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; }
+    video { width: 100%; height: 100%; object-fit: contain; transition: transform 0.2s ease; }
+    .mode-fill video { object-fit: cover; }
+    .mode-zoom video { transform: scale(1.22); }
+    .sub-overlay { position: absolute; bottom: 88px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.82); padding: 6px 14px; border-radius: 6px; font-size: 20px; display: none; pointer-events: none; max-width: 85%; text-align: center; }
+    .sub-overlay.show { display: block; }
+    .hud { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 20px; background: rgba(14, 17, 23, 0.96); border-top: 1px solid #2a3140; }
+    .hud-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .status { color: #7dd3fc; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">DELTAFLIX</div>
+    <nav class="tabs" aria-label="Navegacao principal">
+      <button type="button" data-view="home" class="active focusable">Inicio</button>
+      <button type="button" data-view="canais" class="focusable">Canais</button>
+      <button type="button" data-view="filmes" class="focusable">Filmes</button>
+      <button type="button" data-view="series" class="focusable">Series</button>
+      <button type="button" data-view="buscar" class="focusable">Buscar</button>
+      <button type="button" data-view="iptv" class="focusable">Configuracao IPTV</button>
+    </nav>
+  </header>
+
+  <main id="view-home">
+    <div class="row-title"><span>Destaques e Continuar assistindo</span><span class="row-count" id="count-home"></span></div>
+    <div class="cards" id="grid-home"></div>
+    <div class="row-title"><span>Canais ao vivo</span><span class="row-count" id="count-home-canais"></span></div>
+    <div class="cards" id="grid-home-canais"></div>
+  </main>
+
+  <main id="view-canais" hidden>
+    <div class="row-title"><span>Canais</span><span class="row-count" id="count-canais"></span></div>
+    <div class="cards" id="grid-canais"></div>
+  </main>
+
+  <main id="view-filmes" hidden>
+    <div class="row-title"><span>Filmes</span><span class="row-count" id="count-filmes"></span></div>
+    <div class="cards" id="grid-filmes"></div>
+  </main>
+
+  <main id="view-series" hidden>
+    <div class="row-title"><span>Series</span><span class="row-count" id="count-series"></span></div>
+    <div class="cards" id="grid-series"></div>
+  </main>
+
+  <main id="view-buscar" hidden>
+    <div class="row-title"><span>Buscar no catalogo</span></div>
+    <div class="search-bar">
+      <input id="search-input" class="search-input focusable" placeholder="Digite o nome do filme, serie ou canal..." readonly inputmode="none" />
+      <button type="button" id="btn-search-clear" class="btn focusable">Limpar</button>
+    </div>
+    <div class="cards" id="grid-buscar"></div>
+  </main>
+
+  <main id="view-iptv" hidden>
+    <div class="row-title"><span>Configuracao IPTV (M3U e Xtream / Click-to-Edit)</span></div>
+    <p class="meta">Setas apenas destacam. Pressione Enter/OK para editar; Esc trava novamente.</p>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button type="button" id="mode-xtream" class="btn primary focusable">Xtream / API</button>
+      <button type="button" id="mode-m3u" class="btn focusable">Lista M3U</button>
+    </div>
+    <div id="form-xtream" style="display:grid;gap:10px;max-width:480px;">
+      <label class="meta" for="xt-nome">Nome da lista</label>
+      <input id="xt-nome" class="iptv-input focusable" placeholder="Ex: Minha Lista Xtream" value="" readonly inputmode="none" />
+      <label class="meta" for="xt-url">Servidor / URL (com porta se houver)</label>
+      <input id="xt-url" class="iptv-input focusable" placeholder="Ex: http://servidor:8080" value="" readonly inputmode="none" />
+      <label class="meta" for="xt-user">Usuario</label>
+      <input id="xt-user" class="iptv-input focusable" placeholder="Digite o usuario" value="" readonly inputmode="none" />
+      <label class="meta" for="xt-pass">Senha</label>
+      <input id="xt-pass" type="password" class="iptv-input focusable" placeholder="Digite a senha" value="" readonly inputmode="none" />
+    </div>
+    <div id="form-m3u" style="display:grid;gap:10px;max-width:480px;" hidden>
+      <label class="meta" for="m3u-nome">Nome da lista M3U</label>
+      <input id="m3u-nome" class="iptv-input focusable" placeholder="Ex: Playlist M3U" value="" readonly inputmode="none" />
+      <label class="meta" for="m3u-url">URL da lista M3U</label>
+      <input id="m3u-url" class="iptv-input focusable" placeholder="Ex: http://servidor/lista.m3u8" value="" readonly inputmode="none" />
+    </div>
+    <div style="margin-top:14px;">
+      <button type="button" class="btn primary focusable" id="btn-enviar-home">Salvar e Atualizar Catalogo</button>
+      <span id="iptv-feedback" class="meta" style="margin-left:10px;"></span>
+    </div>
+  </main>
+
+  <section id="detail-modal" aria-label="Detalhes do titulo">
+    <div class="detail-card">
+      <div class="detail-top">
+        <div>
+          <span class="badge" id="d-tipo">FILME</span>
+          <h2 id="d-title" style="margin:8px 0 2px;font-size:24px;">Titulo</h2>
+          <div class="meta" id="d-info"></div>
+        </div>
+        <div>
+          <div class="stars" id="d-stars">★★★★★</div>
+          <div class="meta" id="d-rating" style="text-align:right;">4.5 / 5</div>
+        </div>
+      </div>
+      <p class="sinopse" id="d-sinopse"></p>
+      <div class="detail-actions">
+        <button type="button" class="btn primary focusable" id="d-play">Assistir</button>
+        <button type="button" class="btn focusable" id="d-trailer">Assistir trailer</button>
+        <button type="button" class="btn focusable" id="d-close">Voltar</button>
+      </div>
+      <div class="meta" id="d-trailer-msg" style="color:#fca5a5;min-height:18px;"></div>
+    </div>
+  </section>
+
+  <section id="player-stage" aria-label="Player">
+    <div class="video-wrap" id="video-wrap">
+      <video id="vid" src="./teste_20s.mp4" controls preload="metadata"></video>
+      <div id="sub-box" class="sub-overlay"></div>
+    </div>
+    <div class="hud">
+      <div class="hud-group">
+        <strong id="p-title">Titulo</strong>
+        <span class="status" id="p-status">Pronto</span>
+      </div>
+      <div class="hud-group">
+        <button type="button" class="btn focusable" id="btn-sub-toggle">Legenda: ON</button>
+        <button type="button" class="btn focusable" id="btn-sub-minus">Leg -0.5s</button>
+        <button type="button" class="btn focusable" id="btn-sub-plus">Leg +0.5s</button>
+        <button type="button" class="btn focusable" id="btn-aspect">Tela: 16:9</button>
+        <button type="button" class="btn focusable" id="btn-fs">Fullscreen</button>
+        <button type="button" class="btn primary focusable" id="btn-close">Fechar</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const catalogo = [
+      { id: 1, nome: "Horizonte de Aco", tipo: "FILME", info: "2025 · 20s Demo", nota: 4.6, sinopse: "Engenheiros de uma base orbital enfrentam uma falha critica antes da reentrada.", trailerUrl: "./teste_20s.mp4", url: "./teste_20s.mp4" },
+      { id: 2, nome: "Noite em Sao Paulo", tipo: "FILME", info: "2024 · HD", nota: 4.2, sinopse: "Um motorista noturno cruza a cidade em busca de uma encomenda que muda tres vidas.", trailerUrl: "./teste_20s.mp4", url: "./teste_20s.mp4" },
+      { id: 3, nome: "Delta News HD", tipo: "CANAL", info: "Ao vivo · EPG ativo", nota: 4.0, sinopse: "Cobertura continua, boletins regionais e analises ao vivo.", trailerUrl: "", url: "./teste_20s.mp4" },
+      { id: 4, nome: "Esportes 24h", tipo: "CANAL", info: "Ao vivo · FHD", nota: 4.4, sinopse: "Transmissoes esportivas, bastidores e mesa redonda.", trailerUrl: "", url: "./teste_20s.mp4" },
+      { id: 5, nome: "Codigo Aberto - T01E01", tipo: "SERIE", info: "Temporada 1 · Ep. 1", nota: 4.8, sinopse: "Uma equipe de investigacao digital expoe uma rede oculta em servidores publicos.", trailerUrl: "./teste_20s.mp4", url: "./teste_20s.mp4" },
+      { id: 6, nome: "Rota Noturna - T02E04", tipo: "SERIE", info: "Temporada 2 · Ep. 4", nota: 4.5, sinopse: "Novas aliancas e riscos elevados na segunda temporada.", trailerUrl: "./teste_20s.mp4", url: "./teste_20s.mp4" },
+      { id: 7, nome: "Documentario Lab", tipo: "FILME", info: "Legendado · VTT", nota: 4.7, sinopse: "Bastidores de testes, arquitetura de midia e sincronia de legendas.", trailerUrl: "./teste_20s.mp4", url: "./teste_20s.mp4" },
+      { id: 8, nome: "Cine Classico", tipo: "CANAL", info: "Ao vivo · 16:9", nota: 4.3, sinopse: "Selecao diaria de classicos restaurados em 16:9.", trailerUrl: "", url: "./teste_20s.mp4" }
+    ];
+
+    const vid = document.getElementById("vid");
+    const stage = document.getElementById("player-stage");
+    const wrap = document.getElementById("video-wrap");
+    const subBox = document.getElementById("sub-box");
+    const statusEl = document.getElementById("p-status");
+    const detailModal = document.getElementById("detail-modal");
+    const btnTrailer = document.getElementById("d-trailer");
+    const trailerMsg = document.getElementById("d-trailer-msg");
+
+    let cues = [];
+    let subEnabled = true;
+    let delaySec = 0;
+    const modes = ["16:9", "Preencher", "Zoom"];
+    let modeIdx = 0;
+    let itemSelecionado = null;
+
+    function parseTime(t) {
+      const p = t.trim().split(":");
+      const s = p.pop().replace(",", ".");
+      const m = Number(p.pop() || 0);
+      const h = Number(p.pop() || 0);
+      return h * 3600 + m * 60 + Number(s);
+    }
+
+    fetch("./teste_20s.vtt").then(r => r.text()).then(txt => {
+      cues = txt.split(/\r?\n\r?\n/).map(b => {
+        const lines = b.split(/\r?\n/).filter(Boolean);
+        const idx = lines.findIndex(l => l.includes("-->"));
+        if (idx === -1) return null;
+        const [a, bTime] = lines[idx].split("-->");
+        return { start: parseTime(a), end: parseTime(bTime), text: lines.slice(idx + 1).join(" ") };
+      }).filter(Boolean);
+    }).catch(() => {});
+
+    function formatStars(nota) {
+      const full = Math.min(5, Math.max(1, Math.round(Number(nota || 4.0))));
+      return "★".repeat(full) + "☆".repeat(5 - full);
+    }
+
+    function abrirDetalhes(item) {
+      itemSelecionado = item;
+      const nota = Number(item.nota || 4.0);
+      const temTrailer = Boolean(item.trailerUrl && String(item.trailerUrl).trim());
+      document.getElementById("d-tipo").textContent = item.tipo || "TITULO";
+      document.getElementById("d-title").textContent = item.nome;
+      document.getElementById("d-info").textContent = item.info || "";
+      document.getElementById("d-stars").textContent = formatStars(nota);
+      document.getElementById("d-rating").textContent = `${nota.toFixed(1)} / 5`;
+      document.getElementById("d-sinopse").textContent = item.sinopse || "Sinopse nao disponivel para este item.";
+      btnTrailer.hidden = false;
+      btnTrailer.disabled = false;
+      btnTrailer.textContent = temTrailer ? "Assistir trailer" : "Sem trailer";
+      trailerMsg.textContent = temTrailer ? "" : "Sem trailer / Nao disponivel para este titulo.";
+      detailModal.classList.add("open");
+      document.getElementById("d-play").focus();
+    }
+
+    function renderGrid(elId, countId, lista) {
+      const el = document.getElementById(elId);
+      const countEl = countId ? document.getElementById(countId) : null;
+      if (countEl) countEl.textContent = `${lista.length} itens`;
+      el.innerHTML = "";
+      if (!lista.length) {
+        el.innerHTML = '<p class="meta">Nenhum titulo encontrado.</p>';
+        return;
+      }
+      lista.forEach(item => {
+        const nota = Number(item.nota || 4.0);
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="thumb">
+              <span class="badge">${item.tipo}</span>
+              <span class="meta">${item.info}</span>
+            </div>
+            <h3 class="card-title">${item.nome}</h3>
+            <div class="meta"><span class="stars" style="font-size:14px;">${formatStars(nota)}</span> ${nota.toFixed(1)}/5</div>
+          </div>
+          <button type="button" class="btn primary focusable">Detalhes</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => abrirDetalhes(item));
+        el.appendChild(card);
+      });
+    }
+
+    function renderTudo() {
+      const canais = catalogo.filter(i => i.tipo === "CANAL");
+      const filmes = catalogo.filter(i => i.tipo === "FILME");
+      const series = catalogo.filter(i => i.tipo === "SERIE");
+      renderGrid("grid-home", "count-home", catalogo.slice(0, 4));
+      renderGrid("grid-home-canais", "count-home-canais", canais);
+      renderGrid("grid-canais", "count-canais", canais);
+      renderGrid("grid-filmes", "count-filmes", filmes);
+      renderGrid("grid-series", "count-series", series);
+      aplicarBusca();
+    }
+
+    function aplicarBusca() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const res = q ? catalogo.filter(i => i.nome.toLowerCase().includes(q) || i.tipo.toLowerCase().includes(q)) : catalogo;
+      renderGrid("grid-buscar", null, res);
+    }
+
+    function abrirPlayer(item) {
+      document.getElementById("p-title").textContent = `${item.tipo} · ${item.nome}`;
+      statusEl.textContent = "Reproduzindo...";
+      stage.classList.add("open");
+      vid.src = item.url;
+      vid.play().catch(() => { statusEl.textContent = "Clique em Play no video"; });
+      document.getElementById("btn-sub-toggle").focus();
+    }
+
+    document.getElementById("d-play").addEventListener("click", () => {
+      if (!itemSelecionado) return;
+      detailModal.classList.remove("open");
+      abrirPlayer(itemSelecionado);
+    });
+
+    btnTrailer.addEventListener("click", () => {
+      if (!itemSelecionado || !itemSelecionado.trailerUrl || !String(itemSelecionado.trailerUrl).trim()) {
+        trailerMsg.textContent = "Sem trailer / Nao disponivel para este titulo.";
+        btnTrailer.textContent = "Sem trailer";
+        return;
+      }
+      trailerMsg.textContent = "";
+      detailModal.classList.remove("open");
+      abrirPlayer({ ...itemSelecionado, nome: `${itemSelecionado.nome} (Trailer)`, url: itemSelecionado.trailerUrl });
+    });
+
+    document.getElementById("d-close").addEventListener("click", () => {
+      detailModal.classList.remove("open");
+    });
+
+    vid.addEventListener("timeupdate", () => {
+      if (!subEnabled) { subBox.classList.remove("show"); return; }
+      const t = vid.currentTime + delaySec;
+      const atual = cues.find(c => t >= c.start && t <= c.end);
+      subBox.textContent = atual ? atual.text : "";
+      subBox.classList.toggle("show", Boolean(atual));
+    });
+
+    document.getElementById("btn-sub-toggle").addEventListener("click", e => {
+      subEnabled = !subEnabled;
+      e.target.textContent = `Legenda: ${subEnabled ? "ON" : "OFF"}`;
+      if (!subEnabled) subBox.classList.remove("show");
+    });
+
+    document.getElementById("btn-sub-minus").addEventListener("click", () => {
+      delaySec -= 0.5;
+      statusEl.textContent = `Legenda: ${delaySec.toFixed(1)}s`;
+    });
+
+    document.getElementById("btn-sub-plus").addEventListener("click", () => {
+      delaySec += 0.5;
+      statusEl.textContent = `Legenda: ${delaySec.toFixed(1)}s`;
+    });
+
+    document.getElementById("btn-aspect").addEventListener("click", e => {
+      modeIdx = (modeIdx + 1) % modes.length;
+      wrap.classList.remove("mode-fill", "mode-zoom");
+      if (modes[modeIdx] === "Preencher") wrap.classList.add("mode-fill");
+      if (modes[modeIdx] === "Zoom") wrap.classList.add("mode-zoom");
+      e.target.textContent = `Tela: ${modes[modeIdx]}`;
+      statusEl.textContent = `Modo de tela: ${modes[modeIdx]}`;
+    });
+
+    document.getElementById("btn-fs").addEventListener("click", () => {
+      if (!document.fullscreenElement) stage.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+
+    document.getElementById("btn-close").addEventListener("click", () => {
+      vid.pause();
+      stage.classList.remove("open");
+    });
+
+    const views = ["home", "canais", "filmes", "series", "buscar", "iptv"];
+    const tabButtons = [...document.querySelectorAll(".tabs button")];
+    function trocarView(nome) {
+      views.forEach(v => {
+        document.getElementById("view-" + v).hidden = (v !== nome);
+      });
+      tabButtons.forEach(b => b.classList.toggle("active", b.dataset.view === nome));
+      if (nome === "buscar") document.getElementById("search-input").focus();
+    }
+    tabButtons.forEach(b => b.addEventListener("click", () => trocarView(b.dataset.view)));
+
+    const searchInp = document.getElementById("search-input");
+    searchInp.addEventListener("input", aplicarBusca);
+    document.getElementById("btn-search-clear").addEventListener("click", () => {
+      searchInp.value = "";
+      aplicarBusca();
+    });
+
+    document.querySelectorAll(".iptv-input").forEach(inp => {
+      inp.addEventListener("pointerdown", () => {
+        inp.readOnly = false;
+        inp.removeAttribute("inputmode");
+      });
+      inp.addEventListener("keydown", ev => {
+        if (ev.key === "Enter" && inp.readOnly) {
+          ev.preventDefault();
+          inp.readOnly = false;
+          inp.removeAttribute("inputmode");
+          inp.focus();
+        } else if (ev.key === "Escape" && !inp.readOnly) {
+          ev.preventDefault();
+          inp.readOnly = true;
+          inp.setAttribute("inputmode", "none");
+          inp.blur();
+        }
+      });
+    });
+
+    let modoIptv = "xtream";
+    const btnXtream = document.getElementById("mode-xtream");
+    const btnM3u = document.getElementById("mode-m3u");
+    const formXtream = document.getElementById("form-xtream");
+    const formM3u = document.getElementById("form-m3u");
+
+    function setModoIptv(modo) {
+      modoIptv = modo;
+      formXtream.hidden = (modo !== "xtream");
+      formM3u.hidden = (modo !== "m3u");
+      btnXtream.classList.toggle("primary", modo === "xtream");
+      btnM3u.classList.toggle("primary", modo === "m3u");
+    }
+    btnXtream.addEventListener("click", () => setModoIptv("xtream"));
+    btnM3u.addEventListener("click", () => setModoIptv("m3u"));
+
+    document.getElementById("btn-enviar-home").addEventListener("click", () => {
+      const nome = modoIptv === "m3u"
+        ? (document.getElementById("m3u-nome").value.trim() || "Lista M3U")
+        : (document.getElementById("xt-nome").value.trim() || "Lista Xtream");
+      const origem = modoIptv === "m3u"
+        ? document.getElementById("m3u-url").value.trim()
+        : document.getElementById("xt-url").value.trim();
+      catalogo.unshift({
+        id: Date.now(),
+        nome: `${nome} (Demo)`,
+        tipo: "CANAL",
+        info: `${modoIptv.toUpperCase()} · ${origem || "Local"}`,
+        nota: 4.5,
+        sinopse: "Lista importada no laboratorio para teste de exibicao.",
+        trailerUrl: "",
+        url: "./teste_20s.mp4"
+      });
+      document.getElementById("iptv-feedback").textContent = `Modo ${modoIptv.toUpperCase()} salvo.`;
+      renderTudo();
+      trocarView("home");
+    });
+
+    renderTudo();
+  </script>
+</body>
+</html>
