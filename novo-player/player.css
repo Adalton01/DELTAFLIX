@@ -1,0 +1,12 @@
+.iptv-player { position: fixed; inset: 0; z-index: 9999; background: #000; }
+.iptv-player[hidden] { display: none; }
+.iptv-avplayer-object { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pn-ui { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 48px 64px; background: linear-gradient(to bottom, rgba(0,0,0,.7), transparent 30%, transparent 70%, rgba(0,0,0,.8)); opacity: 1; transition: opacity .3s; pointer-events: none; }
+.pn-ui.pn-oculto { opacity: 0; }
+.pn-tipo { margin: 0; color: #c5cbd4; font-size: 20px; letter-spacing: 2px; }
+.pn-nome { margin: 6px 0 0; color: #fff; font-size: 40px; }
+.player-status { margin: 0; align-self: center; color: #fff; font-size: 22px; }
+.player-status.erro { color: #ff9b9b; }
+.pn-barra { height: 8px; background: rgba(255,255,255,.3); border-radius: 4px; overflow: hidden; }
+.pn-barra-cheia { width: 0; height: 100%; background: #e50914; }
+.pn-tempos { display: flex; justify-content: space-between; margin-top: 10px; color: #fff; font-size: 20px; }

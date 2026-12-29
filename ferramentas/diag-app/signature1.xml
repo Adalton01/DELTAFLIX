@@ -1,0 +1,95 @@
+<Signature xmlns="http://www.w3.org/2000/09/xmldsig#" Id="DistributorSignature">
+<SignedInfo>
+<CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"></CanonicalizationMethod>
+<SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha512"></SignatureMethod>
+<Reference URI="author-signature.xml">
+<DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
+<DigestValue>AjqBZnSpjMA6Uiiy1tlqHOtgYha07yFTl09sOwKaqXrsHJg0MlM4UihnTRaKXdL10KuSUaRNO3Bh
+bvvdfu9NDg==</DigestValue>
+</Reference>
+<Reference URI="config.xml">
+<DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
+<DigestValue>4fSEa1hFpUmCRfCADJ7K0sHvJIuZQfopaqDA69EcN+YRN5xCZOqwyX3AFLe6dBsbLolSOrTesKWQ
+gv/VVW8TAQ==</DigestValue>
+</Reference>
+<Reference URI="icon.png">
+<DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
+<DigestValue>FOGW2SF5FOjt9+BqQV6JEUxXNKhWDL0F5inBNx78CXFyTui6QTh8iGkGU6KnX2r+YQvz/rb4UIcV
+JQ7GkXGdlw==</DigestValue>
+</Reference>
+<Reference URI="index.html">
+<DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
+<DigestValue>0FjHQGLLgnNHRlApFTMzA5mB1FAo0sOqIf+2EFwVHOmvBgip3SeVeXfjOcFLwYknO2hmT1heh7YD
+TwdzeGXlcw==</DigestValue>
+</Reference>
+<Reference URI="#prop">
+<Transforms>
+<Transform Algorithm="http://www.w3.org/2006/12/xml-c14n11"></Transform>
+</Transforms>
+<DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha512"></DigestMethod>
+<DigestValue>/r5npk2VVA46QFJnejgONBEh4BWtjrtu9x/IFeLksjWyGmB/cMWKSJWQl7aU3YRQRZ3AesG8gF7q
+GyvKX9Snig==</DigestValue>
+</Reference>
+</SignedInfo>
+<SignatureValue>
+Z07eiXAvAe+pnNJFzmgbA2VxE3lBsmmDXftuDsu7ZraWq+bhl07rd6lhXYkitZKbId6WQdtOKj4C
+XaWpPYsnd1RrC2uRcdj8y4hzn6HCfrEU7yTWxoUDJx3pkjVPQcYcnSZdhn+44TU3r5Erao7x2DRI
+e1UATjQItS9TOjob0lxeFX0/IWJ6sa4xh8qlayOM/wp5kCJJeftkFqWsQttIUnG+0hFpdaAqFeUB
+oLf0vZmp+U4uKZlE2RiVjL1QcUI5WqA+7lAxA7BOp8YzL3IZMcXIeKnl5bsHkNA/WwO2zHm3cN+J
+GZyB1Z/ZlBPnalh/3aAr2YFD8wriTs3WfSyvDg==
+</SignatureValue>
+<KeyInfo>
+<X509Data>
+<X509Certificate>
+MIIE6zCCAtOgAwIBAgIIJXWTFRCzvTswDQYJKoZIhvcNAQELBQAwgY8xCzAJBgNVBAYTAktSMRQw
+EgYDVQQIDAtTb3V0aCBLb3JlYTEOMAwGA1UEBwwFU3V3b24xJjAkBgNVBAoMHVNhbXN1bmcgRWxl
+Y3Ryb25pY3MgQ28uLCBMdGQuMQswCQYDVQQLDAJWRDElMCMGA1UEAwwcVkQgREVWRUxPUEVSIFB1
+YmxpYyBDQSBDbGFzczAeFw0yNjEyMTgxODI1MjJaFw0yNzEyMTgxODI1MjJaMHIxETAPBgNVBAMM
+CFRpemVuU0RLMQkwBwYDVQQLDAAxCTAHBgNVBAoMADEJMAcGA1UEBwwAMQkwBwYDVQQIDAAxCTAH
+BgNVBAYTADEmMCQGCSqGSIb3DQEJARYXYWRhbHRvbmxlYWwxNUBnbWFpbC5jb20wggEiMA0GCSqG
+SIb3DQEBAQUAA4IBDwAwggEKAoIBAQCSOj92N8wV3ZaC0++hiKq269+ivTVh1OHj7x59adaGdXQB
+zUUyGJSzHc4KwVzYq2ZdkOcSq6MO/tuxpVDogvQ54zSC/suwY6g6bqO3ucWN3+XlXAAfwLqd+QF4
+EnoLznbCctpEOnjkJawKjMTyLtCEbidbUHsnFTZlqc7ipAdtMYEI4CdHzIyojSKPiBYrIhcgZLBg
+aMcNBBh12+VwpX4Rrd/IdYuwuZ54+Ab7G/XlmXLo2sQxoqSaKI1s+4rTs41DydUby7rkF82QPkAD
+uGhZjb+Kjqk34VfzhnbxFDR2EwyiaFM8GGi0BidM0d0SQhs5w17ruFKZy5JJvHf5tHqHAgMBAAGj
+ZzBlMGMGA1UdEQRcMFqGFFVSTjp0aXplbjpwYWNrYWdlaWQ9hiBVUk46dGl6ZW46ZGV2aWNlaWQ9
+RVhDS0ZLS0JEUFBVU4YgVVJOOnRpemVuOmRldmljZWlkPUVYQ0tGS0tCRFBQVVMwDQYJKoZIhvcN
+AQELBQADggIBABN95eeL7kdqzpiNF1hPkAsL2UC1Q5i1RPcWqVKqWaagX3S7nNUyBlgGLcGBzm4K
+RUS9V163y39ZpjtMRoqsTefO4w/zdFBim2eZkBFepXFqv0gcOgcxUBMA1Kca16LfTmLBJLt/D+EC
+1desJezlNCWj9W6e3EKUiYuTxCGHzsfcbYmqD29Ficd4zAEsDKdms6JWF/Esqv11rXDS8phy/xrD
+pCKI03wDvqjcmFqhpvVlVK8iGuB190nkH7BozGtAqTRxMazyMYLPOIulnmaCfZcO6W1LfitNiP75
+oXvhOdEkgcfY6x2aScIaWIVXrPh0dYYREo0xo175m1PqekCEh+plEfrMsOE0/GdYKjqUcTpQNUZ4
+W8Fxx7isxAM6Xh1C0SiVI/a7W0yqlIpRBaQWleYH7m9fAwbjrdxJabzUGx/O7ii+V6Ae8NbSstJN
+vrBZxgUjM8n3ESYlZ/+XPRPesOCajxtdu4fhIKJ19jbHJZGSzL24BkQ2KidzS8dVeKD0YjSYM3M6
+w8Y0OzmlE8hVXLYgMDn95KF+uqVArh3YxXw+uAZlFpIuNV1D2gvVOECmb9u/aUUhXKNrtgsSYZmR
+zUabyn7tq9msVH85/xLRBXY+I7x9Q3F7Z7RDGD3aXI64qQiuDeVAlF+WKdZqQBT/iV+neVB3PIpq
+gnldvOIo2KMk
+</X509Certificate>
+<X509Certificate>
+MIIEvDCCA6SgAwIBAgIQEFcJZvLWjnZy2s9RsDWhmTANBgkqhkiG9w0BAQ0FADCBkTELMAkGA1UE
+BhMCS1IxFDASBgNVBAgMC1NvdXRoIEtvcmVhMQ4wDAYDVQQHDAVTdXdvbjEmMCQGA1UECgwdU2Ft
+c3VuZyBFbGVjdHJvbmljcyBDby4sIEx0ZC4xCzAJBgNVBAsMAlZEMScwJQYDVQQDDB5WRCBERVZF
+TE9QRVIgUHVibGljIFJvb3QgQ2xhc3MwHhcNMjUwNjE3MTAyMDEyWhcNMjkwNjE2MjEwMDAwWjCB
+jzELMAkGA1UEBhMCS1IxFDASBgNVBAgMC1NvdXRoIEtvcmVhMQ4wDAYDVQQHDAVTdXdvbjEmMCQG
+A1UECgwdU2Ftc3VuZyBFbGVjdHJvbmljcyBDby4sIEx0ZC4xCzAJBgNVBAsMAlZEMSUwIwYDVQQD
+DBxWRCBERVZFTE9QRVIgUHVibGljIENBIENsYXNzMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIIC
+CgKCAgEAymA8xOpycAu11WBrw4n2+mIdXfA9jzgEI3wYdn7o2o4H5o22jihR8aEpsrhW+GTgi+90
+GxUGwO+o/Nwp5IFp2alNyunF251uVmsj1WtHBdWy31ex811H6dR0EfJeK5Ksb0XoOLbQP0+K6UM6
+ojXpYk1Q0aWBoIYDImgu4zsB75Q30KGVlYqvvUtr0KVNao9LhPLWda3hqe2qwFZSwd1d9N+hHO6x
+PrtnjO2cx63kPeWJ3GLmO/0phb+UdMQcGJ2KBpApb/WhN+uDjucvAOwbMFOU3NymS7BWZzS6/Rca
+8WEJkY0XBGndUaniYiqOUisQ5aP8I5HIP9EoM/wtk/ldy1CVckX1DyI1o/ZUQWPXzPsb0/cmKOB1
+N33CFvejvsrJDipIMUW8TgB5qw/WHbiOlyxPDc+G8LjJ2ww1wFw9dGVIYpAslcXGyk7r0gHW939m
+JhUIwP9xZYwGdPKSgjHgjAZrWWrE4D1KqEayHVLRhLdhYisHPuqmtuEdbXg32yxCeONdSEz0Z7I2
+CYn9RKIwBzkuWGjwtCyrvocp0AKANve64h0AV1ttlt4hwLbbnLrFtlF1RMFv6mcnz8pg6sLHLcKo
+qVJ50X9ZvMCCj22rlO0FUZ36M1CiV9HJIxH/WoPjftHHuwF+CuJv2kNZuwjTB8dtYpg5PK2sEimB
+4oJomS8CAwEAAaMQMA4wDAYDVR0TBAUwAwEB/zANBgkqhkiG9w0BAQ0FAAOCAQEADtwJOvOAbqqg
+iLzR9cD6HQ2Fofjcoyj69XjduhL5syzx82ASu2GeZDYOApG9Uwmb1w1hXl/UHUFHp0Ob/6SV2wXJ
+TZbBMQlOaYEYwB1crToTfSMTJ5t6LuR+mRQvdBHLFM94fRQjQz3ZZOtMsq2WvcWN7ZEUDK1KMh+R
+P5e7z1GlHCJ00lGqNMrqVf0AMRm3iYfT+46/+CL3IY3iWbn2g3e8mPr0U4ZBpAdWawfHRX21oTCU
+3b5rJ/s1G7dcvkqkvu74HrY4f0dpiRCctgdcVuQnWOPFIlLJEkYOiQV1c5Ro/cWUMCo0oR4icvHX
+b4dPFy+35NUwLfcmza3lFdLgrQ==
+</X509Certificate>
+</X509Data>
+</KeyInfo>
+<Object Id="prop"><SignatureProperties xmlns:dsp="http://www.w3.org/2009/xmldsig-properties"><SignatureProperty Id="profile" Target="#DistributorSignature"><dsp:Profile URI="http://www.w3.org/ns/widgets-digsig#profile"></dsp:Profile></SignatureProperty><SignatureProperty Id="role" Target="#DistributorSignature"><dsp:Role URI="http://www.w3.org/ns/widgets-digsig#role-distributor"></dsp:Role></SignatureProperty><SignatureProperty Id="identifier" Target="#DistributorSignature"><dsp:Identifier></dsp:Identifier></SignatureProperty></SignatureProperties></Object>
+</Signature>

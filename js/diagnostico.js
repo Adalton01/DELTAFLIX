@@ -1,3 +1,21 @@
+(function(){
+/* DF_HARD_DISABLE_DIAG */
+if (typeof window !== "undefined" && !/[?&]dfdebug=1\b/i.test(window.location.search || "")) {
+window.addEventListener("DOMContentLoaded", function () {
+var nodes = document.querySelectorAll('[id*="diag"], [class*="diag"], [id*="log"], [class*="log"]');
+for (var i = 0; i < nodes.length; i++) {
+  var t = (nodes[i].textContent || "");
+  if (t.indexOf("keydown@") !== -1 || t.indexOf("foco=") !== -1) {
+    nodes[i].remove();
+  }
+}
+});
+return;
+}
+/* Desativado por padrão no build TV (para reativar, remova este bloco ou use ?dfdebug=1) */
+if (typeof window !== "undefined" && !/[?&]dfdebug=1\b/i.test(window.location.search || "")) {
+  window.__DELTAFLIX_DIAG_DISABLED__ = true;
+}
 /* DELTAFLIX — Diagnóstico robusto do controle remoto (versão de teste).
  * Estilos inline (não depende do CSS externo), compatível com Chromium M56 / Tizen 4.0.
  * Mostra no próprio painel: se iniciou, se achou o body, se criou o elemento,
@@ -170,14 +188,14 @@
       global.addEventListener(
         "keydown",
         function (ev) {
-          capturar("keydown@window", ev);
+          if (!window.__DELTAFLIX_DIAG_DISABLED__) { capturar("keydown@window", ev); }
         },
         true
       );
       global.document.addEventListener(
         "keydown",
         function (ev) {
-          capturar("keydown@document", ev);
+          if (!window.__DELTAFLIX_DIAG_DISABLED__) { capturar("keydown@document", ev); }
         },
         true
       );
@@ -185,7 +203,7 @@
         global.document.body.addEventListener(
           "keydown",
           function (ev) {
-            capturar("keydown@body", ev);
+            if (!window.__DELTAFLIX_DIAG_DISABLED__) { capturar("keydown@body", ev); }
           },
           true
         );
@@ -226,3 +244,6 @@
     iniciar();
   }
 })(window);
+
+
+})();

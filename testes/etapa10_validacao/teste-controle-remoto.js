@@ -48,16 +48,16 @@ function novoContexto() {
   return ctx;
 }
 
-/* ---------- Registro de teclas: registerKey individual (não obrigatórias), sem registerKeyBatch ---------- */
+/* ---------- Registro de teclas: discovery dinâmico via getSupportedKeys, sem registerKeyBatch ---------- */
 (function testarRegistroTeclas() {
   const src = fs.readFileSync(require.resolve("../../main.js"), "utf8");
-  /* A 0.3.1 (funcional na UN55NU7100) usava registerKey individual para teclas
-   * não obrigatórias. registerKeyBatch foi removido por suspeita de incompatibilidade
-   * com o firmware Tizen 4.0 (regressão da 0.3.2). Teclas obrigatórias (setas/OK/Back)
-   * não podem ser registradas — a API as fornece nativamente. */
+  /* Implementação atual (0.3.8+): descoberta dinâmica das teclas registráveis via
+   * getSupportedKeys(), com try/catch por tecla. Teclas obrigatórias (setas/OK/Back)
+   * são nativas e filtradas pelo mapa "obrigatorias". registerKeyBatch permanece
+   * proibido (regressão comprovada na 0.3.2 da UN55NU7100). */
   assert.ok(
     src.indexOf("registerKey") >= 0,
-    "main.js usa registerKey individual (implementação recuperada da 0.3.1)",
+    "main.js usa registerKey individual",
   );
   /* Remove comentários antes de verificar o uso real de registerKeyBatch. */
   const semComentarios = src
@@ -68,20 +68,18 @@ function novoContexto() {
     "registerKeyBatch NÃO é usado em código (suspeita de incompatibilidade Tizen 4.0)",
   );
   assert.ok(
-    src.indexOf("ColorF0Red") >= 0 && src.indexOf("ChannelUp") >= 0,
-    "teclas não obrigatórias (Color/Channel) são registradas",
+    src.indexOf("getSupportedKeys") >= 0,
+    "descoberta dinâmica de teclas via getSupportedKeys (0.3.8+)",
   );
-  /* Verifica que o array de teclas registradas não inclui as obrigatórias. */
-  const idxArray = semComentarios.indexOf("teclasNaoObrigatorias");
-  const trechoArray = semComentarios.slice(idxArray, idxArray + 600);
+  /* Verifica que o filtro de teclas obrigatórias existe e não as registra. */
+  const idxObrigatorias = semComentarios.indexOf("obrigatorias");
+  assert.ok(idxObrigatorias >= 0, "filtro de teclas obrigatórias presente");
+  const trechoObrigatorias = semComentarios.slice(idxObrigatorias, idxObrigatorias + 300);
   assert.ok(
-    trechoArray.indexOf("ArrowLeft") === -1 &&
-      trechoArray.indexOf("ArrowRight") === -1 &&
-      trechoArray.indexOf("ArrowUp") === -1 &&
-      trechoArray.indexOf("ArrowDown") === -1 &&
-      trechoArray.indexOf("Enter") === -1 &&
-      trechoArray.indexOf("Back") === -1,
-    "teclas obrigatórias de navegação NÃO estão no array de registro (são nativas)",
+    trechoObrigatorias.indexOf("ArrowLeft") >= 0 &&
+      trechoObrigatorias.indexOf("Enter") >= 0 &&
+      trechoObrigatorias.indexOf("Back") >= 0,
+    "teclas obrigatórias (setas/OK/Back) estão na lista filtrada (são nativas, nunca registradas)",
   );
   assert.ok(
     src.indexOf('addEventListener("keydown"') >= 0,

@@ -21,6 +21,7 @@
       ano: 2026,
       classificacao: "L",
       capa: "poster-frontier",
+      imagem: "img/posters/poster-ultima-fronteira-tv.jpg",
       destaque: true,
       duracao: "1h 48min",
       popularidade: 92,

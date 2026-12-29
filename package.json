@@ -1,0 +1,10 @@
+{
+  "name": "deltaflix",
+  "version": "0.3.9",
+  "private": true,
+  "description": "DELTAFLIX — plataforma de streaming hospedada (web) + inicializador Tizen leve",
+  "scripts": {
+    "start": "node scripts/servidor-previa.js 8080",
+    "test": "node scripts/validate-project.js && node testes/etapa9_validacao/teste-iptv.js && node testes/etapa10_validacao/teste-controle-remoto.js && node testes/etapa10_validacao/teste-fileiras.js && node testes/etapa10_validacao/teste-parental.js && node testes/etapa10_validacao/teste-minha-lista.js && node testes/etapa10_validacao/teste-servidor-url.js && node testes/etapa10_validacao/teste-persistencia-perfis.js"
+  }
+}

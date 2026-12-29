@@ -4,16 +4,16 @@
     var CHAVE = "deltaflix.acessibilidade.v1";
     var AJUSTES = {
         padrao: "0px",
-        grande: "2px",
-        muitoGrande: "4px",
-        maximo: "6px"
+        grande: "4px",
+        muitoGrande: "8px",
+        maximo: "12px"
     };
 
     var DESLOCAMENTOS = {
         padrao: "0px",
-        grande: "-18px",
-        muitoGrande: "-36px",
-        maximo: "-54px"
+        grande: "-24px",
+        muitoGrande: "-48px",
+        maximo: "-72px"
     };
 
     var nivelAtual = "padrao";

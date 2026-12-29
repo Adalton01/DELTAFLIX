@@ -13,15 +13,16 @@
   /* Avatares vetoriais locais: não dependem das fontes emoji da televisão. */
 
   var AVATARES = [
-    { id: "av-delta", arquivo: "img/avatares/av-delta.svg", nome: "Explorador Delta" },
+    { id: "av-delta", arquivo: "img/avatares/avatar-dalton.png", nome: "Dalton" },
+    { id: "av-coracao", arquivo: "img/avatares/avatar-familia.png", nome: "Família" },
+    { id: "av-foguete", arquivo: "img/avatares/avatar-kids.png", nome: "Kids" },
+    { id: "avatar-adicionar", arquivo: "img/avatares/avatar-adicionar.png", nome: "Adicionar perfil" },
     { id: "av-estrela", arquivo: "img/avatares/av-estrela.svg", nome: "Astronauta Estelar" },
-    { id: "av-foguete", arquivo: "img/avatares/av-foguete.svg", nome: "Piloto Cósmico" },
     { id: "av-gato", arquivo: "img/avatares/av-gato.svg", nome: "Gato" },
     { id: "av-cachorro", arquivo: "img/avatares/av-cachorro.svg", nome: "Cachorro" },
     { id: "av-panda", arquivo: "img/avatares/av-panda.svg", nome: "Panda" },
     { id: "av-alien", arquivo: "img/avatares/av-alien.svg", nome: "Alien" },
     { id: "av-robô", arquivo: "img/avatares/av-robo.svg", nome: "Robô" },
-    { id: "av-coracao", arquivo: "img/avatares/av-coracao.svg", nome: "Heroína Carmim" },
     { id: "av-fantasma", arquivo: "img/avatares/av-fantasma.svg", nome: "Fantasma" },
     { id: "av-tigre", arquivo: "img/avatares/av-tigre.svg", nome: "Tigre" },
     { id: "av-unicornio", arquivo: "img/avatares/av-unicornio.svg", nome: "Unicórnio" },
@@ -30,7 +31,7 @@
     { id: "av-musica", arquivo: "img/avatares/av-musica.svg", nome: "DJ Nebulosa" },
     { id: "av-girafa", arquivo: "img/avatares/av-girafa.svg", nome: "Girafa" },
     { id: "av-polvo", arquivo: "img/avatares/av-polvo.svg", nome: "Polvo" },
-    { id: "av-aviao", arquivo: "img/avatares/av-aviao.svg", nome: "Piloto" },
+    { id: "av-aviao", arquivo: "img/avatares/av-aviao.svg", nome: "Piloto" }
   ];
 
   /* ---------- Temas prontos (identidade padrão: grafite + vermelho) ---------- */
@@ -109,15 +110,26 @@
   }
 
   function dadosIniciais() {
-    var p1 = {
-      id: novoId("pf"),
-      nome: "Dalton",
-      avatar: "av-delta",
-      tema: "tema-delta",
-      criadoEm: new Date().toISOString(),
-      dados: perfilPadrao(),
-    };
-    return { perfis: [p1], perfilAtivoId: null };
+    /* Perfis padrão da família. Perfis existentes na TV nunca são tocados:
+     * isto só roda quando não há dados salvos (primeira instalação). */
+    var perfisPadrao = [
+      { nome: "Dalton", avatar: "av-delta", tema: "tema-delta" },
+      { nome: "Andreia", avatar: "av-coracao", tema: "tema-carmim" },
+      { nome: "Enzo", avatar: "av-foguete", tema: "tema-gelo" },
+    ];
+    var lista = [];
+    var i;
+    for (i = 0; i < perfisPadrao.length; i += 1) {
+      lista.push({
+        id: novoId("pf"),
+        nome: perfisPadrao[i].nome,
+        avatar: perfisPadrao[i].avatar,
+        tema: perfisPadrao[i].tema,
+        criadoEm: new Date().toISOString(),
+        dados: perfilPadrao(),
+      });
+    }
+    return { perfis: lista, perfilAtivoId: null };
   }
 
   function carregar() {

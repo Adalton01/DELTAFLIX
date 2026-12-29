@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#090a0d"/>
     <title>DELTAFLIX | Sua próxima história</title>
     <link rel="stylesheet" type="text/css" href="css/style.css"/>
+    <script src="./js/servidor.js" defer></script>
     <script src="./js/parental.js" defer></script>
     <script src="./js/data.js" defer></script>
     <script src="./js/perfis.js" defer></script>
@@ -13,13 +14,22 @@
     <script src="./js/pesquisa.js" defer></script>
     <script src="./js/iptv.js" defer></script>
     <script src="./js/epg.js" defer></script>
-    <script src="./js/player.js" defer></script>
+    <script src="./js/player-novo.js" defer></script>
     <script src="./js/carousel.js" defer></script>
     <script src="./js/acessibilidade.js" defer></script>
     <script src="./js/diagnostico.js" defer></script>
     <script src="./main.js" defer></script>
+  <link rel="stylesheet" href="deltaflix-tv-fix.css">
+  <link rel="stylesheet" href="deltaflix-intro.css">
+  <link rel="stylesheet" href="css/deltaflix-redesign.css"/>
 </head>
 <body>
+    <!-- Intro animada do logotipo (abertura estilo Netflix) -->
+    <div id="delta-intro" aria-hidden="true">
+        <div class="delta-intro-logo" id="delta-intro-logo">DELTA<b>FLIX</b></div>
+        <div class="delta-intro-barra" id="delta-intro-barra"></div>
+        <p class="delta-intro-aviso" id="delta-intro-aviso" hidden></p>
+    </div>
     <div class="app-shell">
         <header class="topbar">
             <a class="brand focusable" href="#inicio" id="brand-home" aria-label="DELTAFLIX, início">
@@ -45,6 +55,7 @@
         <main id="inicio">
             <section class="hero" aria-labelledby="hero-title">
                 <div class="hero-art" aria-hidden="true">
+                    <img class="hero-banner-img" src="img/banners/banner-ultima-fronteira-tv.jpg" alt="" onerror="this.hidden=true" />
                     <div class="hero-orbit orbit-one"></div>
                     <div class="hero-orbit orbit-two"></div>
                     <div class="hero-moon"></div>
@@ -120,8 +131,13 @@
 
         <main id="explorar" class="explorar-screen" hidden aria-labelledby="explorar-title">
             <div class="explorar-head">
-                <p class="section-kicker">DESCUBRA POR GÊNERO</p>
+                <p class="section-kicker">DESCUBRA POR TIPO E GÊNERO</p>
                 <h1 id="explorar-title">Explorar <span class="heading-arrow">›</span></h1>
+            </div>
+            <div class="explorar-tipos" role="group" aria-label="Tipo de conteúdo">
+                <button class="explorar-tipo focusable ativo" data-tipo="filme" aria-pressed="true">Filmes</button>
+                <button class="explorar-tipo focusable" data-tipo="serie" aria-pressed="false">Séries</button>
+                <button class="explorar-tipo focusable" data-tipo="tv" aria-pressed="false">TV / Canais</button>
             </div>
             <div class="genre-grid" id="genre-grid" role="listbox" aria-label="Gêneros disponíveis"></div>
             <div class="genre-results" id="genre-results" hidden>
@@ -154,6 +170,8 @@
                 <div class="hero-meta" id="det-meta"></div>
                 <div class="detalhes-generos" id="det-generos" aria-label="Gêneros"></div>
                 <div class="hero-actions">
+                    <button class="action-button action-primary focusable" id="det-btn-assistir" data-action="assistir-detalhes">Assistir</button>
+                    <button class="action-button action-secondary focusable" id="det-btn-trailer" data-action="trailer-detalhes" hidden>Trailer</button>
                     <button class="action-button action-primary focusable" id="det-btn-lista" data-action="lista-detalhes" aria-pressed="false">
                         <span class="plus-icon" aria-hidden="true">+</span> <span id="det-btn-lista-label">Adicionar à minha lista</span>
                     </button>
@@ -198,6 +216,16 @@
                 <p class="section-kicker">PREFERÊNCIAS DO APLICATIVO</p>
                 <h1 id="settings-title">Configurações <span class="heading-arrow">›</span></h1>
             </div>
+            <section class="settings-panel" aria-labelledby="servidor-title">
+                <h2 id="servidor-title">Servidor do app (LAN ou HTTPS)</h2>
+                <p>Endereço do servidor que hospeda o catálogo completo. Em branco, o app usa o servidor atual (modo local). Teste a conexão antes de salvar.</p>
+                <label for="inp-servidor-url">URL do servidor (ex.: http://192.168.15.112:8080)</label>
+                <input id="inp-servidor-url" type="url" class="focusable" placeholder="http://IP:PORTA" autocomplete="off" maxlength="200"/>
+                <p id="servidor-status" role="status" aria-live="polite"></p>
+                <button class="action-button action-primary focusable" data-action="servidor-testar">Testar conexão</button>
+                <button class="action-button action-secondary focusable" data-action="servidor-salvar">Salvar servidor</button>
+                <button class="action-button action-secondary focusable" data-action="servidor-limpar">Usar servidor atual (local)</button>
+            </section>
             <section class="settings-panel accessibility-panel" aria-labelledby="accessibility-title">
                 <h2 id="accessibility-title">Acessibilidade</h2>
                 <p id="accessibility-description">Ajuste o tamanho dos textos para melhorar a leitura na televisão. A preferência será mantida nas próximas inicializações.</p>
@@ -307,6 +335,7 @@
             </section>
 
             <p id="iptv-status" class="iptv-status" role="status" aria-live="polite">Escolha um formato de conexão.</p>
+            <p id="iptv-aviso-cache" class="iptv-aviso-cache" role="status" aria-live="polite" hidden></p>
             <div class="iptv-acoes">
                 <button class="action-button action-primary focusable" data-action="conectar-iptv">Conectar</button>
                 <button class="action-button action-secondary focusable" data-action="salvar-iptv">Salvar configuração</button>
@@ -332,51 +361,21 @@
             <p class="iptv-aviso-player">A lista e a programação são recarregadas ao conectar. Favoritos e histórico guardam apenas identificadores por perfil; URLs de stream não são gravadas em localStorage.</p>
         </main>
 
-        <main id="iptv-player" class="iptv-player" hidden aria-label="Reprodutor de TV ao vivo">
-            <object id="iptv-avplayer-object" class="iptv-avplayer-object" type="application/avplayer"></object>
-            <div class="player-overlay">
-                <div class="player-topline"><div><p id="player-kind" class="section-kicker">DELTAFLIX AO VIVO</p><h1 id="player-nome">Canal</h1><p id="player-epg" class="player-epg">Programação</p><p id="player-proximo" class="player-proximo"></p></div></div>
-                <p id="player-status" class="player-status" role="status" aria-live="polite">Preparando reprodução…</p>
-                <section class="player-subtitles" aria-label="Configurações de legenda">
-                    <label for="player-subtitle-track">Legendas internas</label>
-                    <select id="player-subtitle-track" class="focusable" aria-label="Selecionar idioma da legenda">
-                        <option value="">Desativadas</option>
-                    </select>
-                    <button class="action-button action-primary focusable" data-player-command="activate-subtitle">Ativar legenda</button>
-                    <button class="action-button action-secondary focusable" data-player-command="deactivate-subtitle">Desativar legenda</button>
-                    <label for="player-subtitle-url">Legenda externa (URL autorizada)</label>
-                    <input id="player-subtitle-url" class="focusable" type="url" maxlength="2048" autocomplete="off" placeholder="URL HTTPS de arquivo SAMI ou TTML" />
-                    <button class="action-button action-secondary focusable" data-player-command="load-subtitle">Carregar legenda externa</button>
-                    <div class="player-subtitle-sync">
-                        <span id="player-subtitle-delay">Sincronia: 0 ms</span>
-                        <button class="action-button action-secondary focusable" data-player-command="subtitle-delay-minus" aria-label="Antecipar legenda">− 500 ms</button>
-                        <button class="action-button action-secondary focusable" data-player-command="subtitle-delay-plus" aria-label="Atrasar legenda">+ 500 ms</button>
-                    </div>
-                    <p id="player-subtitle-status" role="status" aria-live="polite">Legendas não ativadas.</p>
-                </section>
-                <div class="player-controls">
-                    <button class="action-button action-secondary focusable" data-player-command="previous" aria-label="Canal anterior">‹ Canal anterior</button>
-                    <button id="player-pause" class="action-button action-secondary focusable" data-player-command="pause-toggle">Pausar</button>
-                    <button class="action-button action-secondary focusable" data-player-command="next" aria-label="Próximo canal">Próximo canal ›</button>
-                    <button id="player-back" class="action-button action-primary focusable" data-player-command="back">Voltar à lista</button>
-                </div>
-                <!-- Menu do player (botão Menu do controle): aparece temporariamente
-                     e some após 5s sem interação. Somente conteúdo, legendas,
-                     modos de tela suportados e favoritos. -->
-                <section id="player-menu" class="player-menu" hidden aria-label="Menu de reprodução">
-                    <div class="player-menu-info">
-                        <p id="player-menu-titulo" class="player-menu-titulo"></p>
-                        <p id="player-menu-meta" class="player-menu-meta"></p>
-                    </div>
-                    <div class="player-menu-acoes">
-                        <button class="action-button action-secondary focusable" data-player-command="menu-subtitle" aria-pressed="false">Legendas: desativadas</button>
-                        <button class="action-button action-secondary focusable" data-player-command="menu-screen" aria-pressed="false">Tela: ajuste automático</button>
-                        <button class="action-button action-secondary focusable" data-player-command="menu-favorite" aria-pressed="false">☆ Favoritar</button>
-                        <button class="action-button action-secondary focusable" data-player-command="menu-close">Fechar menu</button>
-                    </div>
-                </section>
-            </div>
-        </main>
+<main id="iptv-player" class="iptv-player" hidden aria-label="Reprodutor">
+  <video id="pn-video-web" class="pn-video-web" playsinline></video>
+  <object id="iptv-avplayer-object" class="iptv-avplayer-object" type="application/avplayer"></object>
+  <div id="pn-ui" class="pn-ui">
+    <div class="pn-topo">
+      <p id="player-kind" class="pn-tipo">DELTAFLIX</p>
+      <h1 id="player-nome" class="pn-nome"></h1>
+    </div>
+    <p id="player-status" class="player-status" role="status"></p>
+    <div class="pn-base">
+      <div class="pn-barra"><div id="pn-barra-cheia" class="pn-barra-cheia"></div></div>
+      <div class="pn-tempos"><span id="pn-tempo-atual">0:00</span><span id="pn-tempo-total">0:00</span></div>
+    </div>
+  </div>
+</main>
 
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -421,5 +420,9 @@
             </div>
         </div>
     </div>
+  <script src="deltaflix-netflix-patch.js"></script>
 </body>
 </html>
+
+
+

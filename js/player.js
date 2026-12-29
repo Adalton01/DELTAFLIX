@@ -124,7 +124,7 @@
         onbufferingprogress: function (percent) { if (minhaSequencia === sequencia) { mensagem("Carregando… " + percent + "%", false); } },
         onbufferingcomplete: function () { if (minhaSequencia === sequencia) { mensagem("Reprodução iniciada", false); carregarTracks(); } },
         onstreamcompleted: function () { if (minhaSequencia === sequencia) { mensagem(tipoMidia === "AO VIVO" ? "O canal encerrou a transmissão." : "A reprodução terminou.", false); } },
-        onerror: function () { if (minhaSequencia === sequencia) { mensagem("Falha ao reproduzir. O servidor pode estar indisponível ou o formato não ser compatível com esta TV.", true); } },
+        onerror: function (err) { if (minhaSequencia === sequencia) { var det = err ? String(err) : "sem codigo"; mensagem("Falha avplay (" + det + ") - formato ou servidor.", true); } },
       });
       av.setDisplayRect(0, 0, 1920, 1080);
       av.prepareAsync(function () {
@@ -399,51 +399,47 @@
       try { global.tizen.tvinputdevice.registerKey(k); } catch (e) { console.log(e); }
     });
   }
-  document.addEventListener("keydown", function (event) {
-    var overlay = el("iptv-player");
-    if (!ativo || !overlay || overlay.hidden) { return; }
-    var code = event.keyCode || event.which;
-    var foco = document.activeElement;
-    var focoNoPlayer = !!foco && overlay.contains(foco) && foco.getClientRects().length > 0;
-    function consumir() {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-    if (code === 10009 || code === 27 || code === 8) {
-      consumir();
-      if (menuAberto()) { ocultarMenu(); }
-      parar();
-      return;
-    }
-    if (code === 10135 || code === 64) {
-      consumir();
-      if (menuAberto()) { ocultarMenu(); } else { abrirMenu(); }
-      return;
-    }
-    if (code === 10252 || code === 415 || code === 19) {
-      consumir();
-      if (code === 10252 || (code === 415 && playerPaused) || (code === 19 && !playerPaused)) { alternarPausa(); }
-      return;
-    }
-    if (menuAberto()) {
-      if (!focoNoPlayer) {
-        consumir();
-        var primeiro = overlay.querySelector("button, select");
-        if (primeiro) { primeiro.focus(); }
-      }
-      return;
-    }
-    if (code === 13) {
-      if (!focoNoPlayer) { consumir(); alternarPausa(); }
-      return;
-    }
-    if (code >= 37 && code <= 40) {
-      consumir();
-      if (lista.length > 1) {
-        if (code <= 38) { anterior(); } else { proximo(); }
-      }
-    }
-  }, true);
+document.addEventListener("keydown", function (event) {
+var overlay = el("iptv-player");
+if (!ativo || !overlay || overlay.hidden) { return; }
+var code = event.keyCode || event.which;
+var foco = document.activeElement;
+var focoNoPlayer = !!foco && overlay.contains(foco) && foco.getClientRects().length > 0;
+function consumir() {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}
+if (code === 10009 || code === 27 || code === 8) {
+  consumir();
+  if (menuAberto()) { ocultarMenu(); return; }
+  parar();
+  return;
+}
+if (code === 10135 || code === 64) {
+  consumir();
+  if (menuAberto()) { ocultarMenu(); } else { abrirMenu(); }
+  return;
+}
+if (code === 10252 || code === 415 || code === 19) {
+  consumir();
+  if (code === 10252 || (code === 415 && playerPaused) || (code === 19 && !playerPaused)) { alternarPausa(); }
+  return;
+}
+if (code === 13) {
+  if (!focoNoPlayer) {
+    consumir();
+    if (menuAberto()) { ocultarMenu(); } else { abrirMenu(); }
+  }
+  return;
+}
+if (code >= 37 && code <= 40) {
+  if (menuAberto() && focoNoPlayer) { return; }
+  consumir();
+  if (lista.length > 1) {
+    if (code <= 38) { anterior(); } else { proximo(); }
+  }
+}
+}, true);
   global.addEventListener("pagehide", function () {
     sequencia += 1;
     cancelarDownloadLegenda();

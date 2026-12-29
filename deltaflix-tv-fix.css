@@ -1,0 +1,19 @@
+﻿/* Deltaflix TV Safe-Area & Debug Hide (Tizen 4.0) */
+.debug-overlay, .log-overlay, [id*="debug"], [class*="debug-log"] {
+  display: none !important;
+}
+body.df-debug .debug-overlay, body.df-debug [id*="debug"] {
+  display: block !important;
+}
+.detail-view, .details-container, .app-main, main {
+  padding-right: 48px !important;
+  box-sizing: border-box !important;
+}
+.detail-badge-corner, .delta-originals-badge {
+  right: 48px !important;
+  bottom: 32px !important;
+  max-width: calc(100% - 96px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

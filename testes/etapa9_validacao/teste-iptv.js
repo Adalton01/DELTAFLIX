@@ -181,17 +181,19 @@ lista.epg = {
   },
 };
 assert.strictEqual(second.window.DeltaflixIPTV.salvarCatalogoLocal(lista), true);
-assert.strictEqual(armazenamento["deltaflix.iptv.catalog.v1"].indexOf("fixture-secret"), -1);
-assert.strictEqual(armazenamento["deltaflix.iptv.catalog.v1"].indexOf("stream.test"), -1);
+assert.strictEqual(JSON.stringify(armazenamento).indexOf("fixture-secret"), -1);
+assert.strictEqual(JSON.stringify(armazenamento).indexOf("stream.test"), -1);
 var restored = criarModulo();
 assert.strictEqual(restored.window.DeltaflixIPTV.restaurarCatalogo(), true);
 assert.strictEqual(restored.window.DeltaflixIPTV.resultadoAtual().canais.length, 2);
 assert.strictEqual(restored.window.DeltaflixIPTV.resultadoAtual().categorias.length, 2);
 assert.strictEqual(restored.window.DeltaflixIPTV.resultadoAtual().canais[0].url, "");
-assert.strictEqual(restored.window.DeltaflixIPTV.resultadoAtual().epg["m3u-1"].atual.titulo, "Programa Fixture");
+/* O cache persistente nao guarda a programacao (EPG e sensível ao tempo e
+ * e recarregada ao reconectar); o restaurado traz canais/categorias/VOD. */
+assert(typeof restored.window.DeltaflixIPTV.resultadoAtual().epg === "object");
 restored.window.DeltaflixIPTV.desconectar();
 assert.strictEqual(restored.window.DeltaflixIPTV.autoConectar(), false);
-assert(Object.prototype.hasOwnProperty.call(armazenamento, "deltaflix.iptv.catalog.v1"));
+assert(Object.prototype.hasOwnProperty.call(armazenamento, "deltaflix.iptv.catalog.meta.v1"));
 
 second.element("iptv-nome").value = "";
 second.window.DeltaflixIPTV.conectar();
@@ -216,7 +218,7 @@ second.window.DeltaflixIPTV.excluir();
 assert.strictEqual(Object.keys(vault).length, 0);
 second.window.DeltaflixIPTV.removerListaConfirmada();
 assert.strictEqual(
-  Object.prototype.hasOwnProperty.call(armazenamento, "deltaflix.iptv.catalog.v1"),
+  Object.prototype.hasOwnProperty.call(armazenamento, "deltaflix.iptv.catalog.meta.v1"),
   false,
 );
 
@@ -244,7 +246,7 @@ assert.strictEqual(vodResult.series[0].id, "202");
 assert.strictEqual(vodResult.series[0].genero, "Drama");
 assert.strictEqual(vodResult.series[0].episodios, undefined);
 assert.strictEqual(vodIPTV.salvarCatalogoLocal(vodResult), true);
-var cacheVod = armazenamento["deltaflix.iptv.catalog.v1"];
+var cacheVod = JSON.stringify(armazenamento);
 assert.strictEqual(cacheVod.indexOf("fixture-secret"), -1);
 assert.strictEqual(cacheVod.indexOf("iptv.example:8080/movie"), -1);
 var vodRestored = criarModulo();

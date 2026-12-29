@@ -1,0 +1,86 @@
+/* Deltaflix intro: animação de entrada do logotipo. */
+#delta-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: #090a0d;
+}
+#delta-intro[hidden] {
+  display: none;
+}
+.delta-intro-logo {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 88px;
+  font-weight: 800;
+  letter-spacing: 14px;
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.82);
+}
+.delta-intro-logo b {
+  color: #e50914;
+}
+.delta-intro-logo.animado {
+  animation: deltaIntroPulse 1.6s ease-out forwards;
+}
+@keyframes deltaIntroPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+.delta-intro-barra {
+  width: 0;
+  height: 4px;
+  margin-top: 18px;
+  background: #e50914;
+  border-radius: 2px;
+}
+.delta-intro-barra.animado {
+  animation: deltaIntroBarra 1.6s ease-out forwards;
+}
+@keyframes deltaIntroBarra {
+  0% {
+    width: 0;
+    opacity: 0;
+  }
+  30% {
+    width: 320px;
+    opacity: 1;
+  }
+  80% {
+    width: 420px;
+    opacity: 1;
+  }
+  100% {
+    width: 460px;
+    opacity: 0;
+  }
+}
+.delta-intro-aviso {
+  margin-top: 26px;
+  color: #ffb3ad;
+  font-size: 22px;
+  text-align: center;
+  max-width: 900px;
+  line-height: 1.5;
+}
+.delta-intro-aviso[hidden] {
+  display: none;
+}

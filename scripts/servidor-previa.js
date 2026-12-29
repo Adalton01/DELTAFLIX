@@ -1,11 +1,11 @@
 /* Servidor HTTP local de prévia do DELTAFLIX com live reload.
  * ES5, sem dependências externas. Serve somente a pasta do clone.
- * Uso: node scripts/servidor-previa.js [porta]  (padrão 8088) */
+ * Uso: node scripts/servidor-previa.js [porta]  (padrão 8080) */
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const root = path.resolve(__dirname, "..");
-const PORT = parseInt(process.argv[2], 10) || 8088;
+const PORT = parseInt(process.argv[2], 10) || 8080;
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
@@ -16,6 +16,9 @@ const MIME = {
   ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
   ".xml": "application/xml",
+  ".wav": "audio/wav",
+  ".mp3": "audio/mpeg",
+  ".webp": "image/webp",
 };
 
 const clients = [];
@@ -163,9 +166,11 @@ const server = http.createServer(function (req, res) {
     res.end(data);
   });
 });
-server.listen(PORT, "127.0.0.1", function () {
+server.listen(PORT, process.env.DF_BIND || "127.0.0.1", function () {
   console.log(
-    "PREVIA DELTAFLIX: http://127.0.0.1:" +
+    "PREVIA DELTAFLIX: http://" +
+      (process.env.DF_BIND || "127.0.0.1") +
+      ":" +
       PORT +
       "  (Ctrl+C para encerrar; live reload ativo)",
   );

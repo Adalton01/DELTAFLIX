@@ -1,0 +1,5 @@
+BLOQUEIO ABSOLUTO DE TV: Zero comandos sdb, tizen, rmfile, install, uninstall ou rebuild de .wgt.
+Base ativa: C:\Users\Dalton\Desktop\Deltaflix\DELTAFLIX (index.html.bak intacto, servidor 8080 PID 22352).
+Preservar: #delta-intro, #tela-perfis, .focusable, inp-servidor-url, handleBack() (10009).
+Visual: fundo #0b0d12 com gradiente/vinheta, destaque #e50914, texto #f5f5f7, borda de foco 3px + glow, cards 16:9/2:3, perfis Dalton/Andreia/Enzo.
+Entrega: o que mudou + confirmacao sem rebuild/sem TV + checklist controle remoto.

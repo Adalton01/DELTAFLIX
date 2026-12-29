@@ -2,6 +2,7 @@
 (function (global) {
   "use strict";
   var ALIAS = "deltaflix.parental.policy.v1";
+  var LS_FALLBACK = "deltaflix.parental.policy.v1";
   var config = null;
   var unlockedUntil = 0;
   var failedAttempts = 0;
@@ -14,6 +15,11 @@
   function cryptoApi() {
     return global.crypto && global.crypto.subtle && global.crypto.getRandomValues;
   }
+  /* Ambiente dev (navegador sem KeyManager) usa localStorage. Na TV
+   * (produção) continua usando o KeyManager, sem reduzir a segurança. */
+  function storageFallback() {
+    return !keymanager() && global.localStorage;
+  }
   function aliases() {
     if (!keymanager()) { return []; }
     var all = global.tizen.keymanager.getDataAliasList();
@@ -22,6 +28,14 @@
     return result;
   }
   function load() {
+    if (storageFallback()) {
+      try {
+        var brutoLs = global.localStorage.getItem(LS_FALLBACK);
+        config = brutoLs ? JSON.parse(brutoLs) : null;
+        if (!config || config.version !== 1 || !config.pinSalt || !config.pinHash || typeof config.globalBlockAdult !== "boolean" || !config.profiles) { config = null; }
+      } catch (e2) { config = null; }
+      return config;
+    }
     if (!keymanager()) { config = null; return null; }
     try {
       var found = aliases();
@@ -49,6 +63,14 @@
   }
   function validPin(pin) { return /^\d{6}$/.test(String(pin || "")); }
   function persist(next, callback) {
+    if (storageFallback()) {
+      try {
+        global.localStorage.setItem(LS_FALLBACK, JSON.stringify(next));
+        config = next;
+        callback(true, "Configuração parental salva (ambiente de desenvolvimento, hash PBKDF2 com sal).");
+      } catch (eLs) { callback(false, "Não foi possível salvar a configuração parental neste ambiente."); }
+      return;
+    }
     if (!keymanager()) { callback(false, "KeyManager do Tizen indisponível. Nenhuma configuração parental foi salva."); return; }
     try {
       global.tizen.keymanager.saveData(ALIAS, JSON.stringify(next), null, function () {
@@ -154,7 +176,7 @@
   }
   function state() {
     var c = config || load();
-    return { available: !!(keymanager() && cryptoApi()), configured: !!c, unlocked: adminUnlocked(), globalBlockAdult: !!(c && c.globalBlockAdult), blockUnratedGlobal: !!(c && c.blockUnratedGlobal) };
+    return { available: !!(cryptoApi() && (keymanager() || storageFallback())), configured: !!c, unlocked: adminUnlocked(), globalBlockAdult: !!(c && c.globalBlockAdult), blockUnratedGlobal: !!(c && c.blockUnratedGlobal) };
   }
   function lock() { unlockedUntil = 0; }
   global.DeltaflixParental = { load: load, state: state, createPin: createPin, unlock: unlock, lock: lock, adminUnlocked: adminUnlocked, setGlobal: setGlobal, setProfile: setProfile, setSettings: setSettings, profilePolicy: profilePolicy, adultStatus: adultStatus, rating: rating, isBlocked: isBlocked, filter: filter };

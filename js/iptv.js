@@ -39,6 +39,22 @@
     }
   }
 
+  /* Aviso independente do cache (nao altera a cor da conexao). */
+  function avisoCache(mensagem, aviso) {
+    var el = elemento("iptv-aviso-cache");
+    if (!el) {
+      return;
+    }
+    if (!mensagem) {
+      el.hidden = true;
+      el.textContent = "";
+      return;
+    }
+    el.hidden = false;
+    el.textContent = mensagem;
+    el.className = "iptv-aviso-cache" + (aviso ? " aviso" : " ok");
+  }
+
   function temKeyManager() {
     return !!(
       global.tizen &&
@@ -80,6 +96,30 @@
       }
     }
     return melhor;
+  }
+
+  /* URL de reprodução de um item VOD/canal da lista ativa (Xtream):
+   * monta a URL em memória com a credencial protegida; nunca persiste. */
+  function urlDeReproducao(item) {
+    if (!item) { return ""; }
+    var config = null;
+    try {
+      var salvo = buscarConfigSalva();
+      if (salvo) { config = salvo.config; }
+    } catch (e) { config = null; }
+    if (config && config.tipo === "xtream" && config.servidor && config.usuario && config.senha) {
+      var tipoApi = item.tipo === "serie" ? "series" : "movie";
+      var ext = item.extensao || "mp4";
+      return (
+        config.servidor.replace(/\/+$/, "") +
+        "/" + tipoApi + "/" +
+        encodeURIComponent(config.usuario) + "/" +
+        encodeURIComponent(config.senha) + "/" +
+        encodeURIComponent(item.id) + "." + ext
+      );
+    }
+    /* Fallback: URL já embutida no item (M3U) ou urlStream do card. */
+    return String(item.url || item.urlStream || "");
   }
 
   function escolherModo(novoModo) {
@@ -333,6 +373,11 @@
       status("Credenciais removidas, mas o catálogo local não pôde ser apagado.", true);
       return;
     }
+    /* Remove também o cache em fatias e o metadado. */
+    try {
+      global.localStorage.removeItem(CHAVE_CATALOGO_META);
+      limparFatiasAntigas();
+    } catch (e2) { /* melhor esforço */ }
     var perfis = global.DeltaflixPerfis && global.DeltaflixPerfis.perfis();
     if (perfis) {
       for (var i = 0; i < perfis.length; i += 1) {
@@ -704,7 +749,24 @@
     texto("iptv-contagem", resumoConexao());
     var contagemVod = resultado.tipo === "xtream" ? " " + (resultado.filmes || []).length + " filmes e " + (resultado.series || []).length + " séries importados." : " M3U disponibiliza os itens entregues pela playlist; não foi informado um catálogo VOD separado.";
     var falhaVod = resultado.falhasCatalogo && (resultado.falhasCatalogo.filmes || resultado.falhasCatalogo.series);
-    status("Conectado com sucesso. " + resultado.canais.length + " canais em " + resultado.categorias.length + " categorias." + contagemVod + (falhaVod ? " Alguns endpoints de filmes/séries não responderam." : "") + (salvo ? " Catálogo local atualizado." : " Não foi possível atualizar o cache local; a lista anterior foi mantida."), !salvo);
+    /* Conexão bem-sucedida SEMPRE em verde; o estado do cache vira um
+     * aviso independente (nunca pinta a conexão de sucesso como erro). */
+    status(
+      "Conectado com sucesso. " +
+        resultado.canais.length +
+        " canais em " +
+        resultado.categorias.length +
+        " categorias." +
+        contagemVod +
+        (falhaVod ? " Alguns endpoints de filmes/séries não responderam." : ""),
+      false,
+    );
+    avisoCache(
+      salvo
+        ? "Catálogo local atualizado."
+        : "A atualização do cache local não foi concluída (armazenamento cheio); a lista anterior foi mantida. A reprodução continua disponível nesta sessão.",
+      !salvo,
+    );
     atualizarHomeIptv();
     carregarEPG(resultado);
   }
@@ -790,12 +852,160 @@
         }
       }
     }
-    try { global.localStorage.setItem(CHAVE_CATALOGO, JSON.stringify(dados)); return true; }
-    catch (e) { return false; }
+    /* Grava em fatias por categoria para nao estourar a cota do localStorage
+     * com dezenas de milhares de itens em um unico setItem. Cada chave
+     * carrega no maximo um bloco; itens VOD sao persistidos enxutos
+     * (sem sinopse/episodios) — os dados completos permanecem em memoria
+     * durante a sessao e sao recarregados sob demanda. */
+    var gravado = gravarCatalogoEmFatias(dados);
+    return gravado;
+  }
+
+  var CHAVE_CATALOGO_META = "deltaflix.iptv.catalog.meta.v1";
+  var PREFIXO_FATIA = "deltaflix.iptv.catalog.fat.";
+  var LIMITE_CANAIS_POR_FATIA = 800;
+  var LIMITE_VOD_POR_FATIA = 1500;
+
+  function chaveFatia(indice) {
+    return PREFIXO_FATIA + indice;
+  }
+
+  function limparFatiasAntigas() {
+    var i = 0;
+    while (true) {
+      try {
+        if (global.localStorage.getItem(chaveFatia(i)) === null) { break; }
+        global.localStorage.removeItem(chaveFatia(i));
+      } catch (e) { break; }
+      i += 1;
+      if (i > 40) { break; }
+    }
+  }
+
+  /* Enxuga um item VOD para persistencia (mantem o suficiente para
+   * exibir nome/categoria/poster sem reconsultar o provedor). */
+  function vodEnxuto(item) {
+    return {
+      id: String(item.id),
+      tipo: item.tipo,
+      nome: String(item.nome || "Título sem nome"),
+      categoriaId: String(item.categoriaId || "sem-categoria"),
+      categoria: String(item.categoria || "Sem categoria"),
+      poster: String(item.poster || ""),
+      genero: String(item.genero || ""),
+      ano: String(item.ano || ""),
+      classificacao: String(item.classificacao || ""),
+      nota: String(item.nota || ""),
+    };
+  }
+
+  function gravarCatalogoEmFatias(dados) {
+    try {
+      limparFatiasAntigas();
+      var fatia = 0;
+      var idx = 0;
+      var buffer = [];
+      function flush() {
+        if (!buffer.length) { return; }
+        global.localStorage.setItem(chaveFatia(fatia), JSON.stringify(buffer));
+        buffer = [];
+        fatia += 1;
+      }
+      /* Canais + categorias primeiro (mais criticos para a TV ao vivo). */
+      for (var i = 0; i < dados.canais.length; i += 1) {
+        buffer.push(["c", dados.canais[i]]);
+        if (buffer.length >= LIMITE_CANAIS_POR_FATIA) { flush(); }
+      }
+      for (var k = 0; k < dados.categorias.length; k += 1) {
+        buffer.push(["g", dados.categorias[k]]);
+        if (buffer.length >= LIMITE_CANAIS_POR_FATIA) { flush(); }
+      }
+      /* VOD enxuto. */
+      for (var f = 0; f < dados.filmes.length; f += 1) {
+        buffer.push(["fm", vodEnxuto(dados.filmes[f])]);
+        if (buffer.length >= LIMITE_VOD_POR_FATIA) { flush(); }
+      }
+      for (var s = 0; s < dados.series.length; s += 1) {
+        buffer.push(["sr", vodEnxuto(dados.series[s])]);
+        if (buffer.length >= LIMITE_VOD_POR_FATIA) { flush(); }
+      }
+      flush();
+      /* Metadado leve sempre em uma chave propria. */
+      global.localStorage.setItem(
+        CHAVE_CATALOGO_META,
+        JSON.stringify({
+          versao: 2,
+          tipo: dados.tipo,
+          nome: dados.nome,
+          sourceKey: dados.sourceKey || "",
+          salvoEm: dados.salvoEm,
+          fatias: fatia,
+          nCanais: dados.canais.length,
+          nCategorias: dados.categorias.length,
+          nFilmes: dados.filmes.length,
+          nSeries: dados.series.length,
+        }),
+      );
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   function restaurarCatalogo() {
     try {
+      var metaBruto0 = global.localStorage.getItem(CHAVE_CATALOGO_META);
+      if (metaBruto0) {
+        var meta = JSON.parse(metaBruto0);
+        var canaisN = [];
+        var porIdN = {};
+        var catsBrutas = [];
+        var filmesN = [];
+        var seriesN = [];
+        var idxF = 0;
+        while (idxF < (meta.fatias || 0)) {
+          var fatiaBruta = global.localStorage.getItem(chaveFatia(idxF));
+          idxF += 1;
+          if (fatiaBruta === null) { break; }
+          var pares = JSON.parse(fatiaBruta);
+          for (var pp = 0; pp < pares.length; pp += 1) {
+            var tp = pares[pp][0];
+            var ob = pares[pp][1];
+            if (tp === "c") {
+              var cn = { id: String(ob.id), favoriteStableId: ob.favoriteStableId || "", tvgId: ob.tvgId || "", epgId: ob.epgId || "", nome: ob.nome || "Canal sem nome", categoryId: String(ob.categoryId || "sem-categoria"), category: "Sem categoria", url: "", logo: "", favorito: false, detalhes: null };
+              canaisN.push(cn);
+              porIdN[cn.id] = cn;
+            } else if (tp === "g") {
+              catsBrutas.push(ob);
+            } else if (tp === "fm") {
+              filmesN.push(ob);
+            } else if (tp === "sr") {
+              seriesN.push(ob);
+            }
+          }
+        }
+        var catsN = [];
+        for (var gcn = 0; gcn < catsBrutas.length; gcn += 1) {
+          var sc = catsBrutas[gcn];
+          var grp = { id: String(sc.id), nome: sc.nome || "Sem categoria", canais: [] };
+          var idl = sc.channelIds || [];
+          for (var jl = 0; jl < idl.length; jl += 1) {
+            if (porIdN[String(idl[jl])]) {
+              porIdN[String(idl[jl])].category = grp.nome;
+              grp.canais.push(porIdN[String(idl[jl])]);
+            }
+          }
+          catsN.push(grp);
+        }
+        resultadoAtual = { tipo: meta.tipo || "m3u", nome: meta.nome || "Lista salva", sourceKey: meta.sourceKey || "", canais: canaisN, categorias: catsN, filmes: filmesN, series: seriesN, epg: {} };
+        categoriaAtual = catsN.length ? catsN[0].id : null;
+        texto("iptv-contagem", resumoConexao());
+        texto("iptv-status", "Lista local restaurada (" + canaisN.length + " canais, " + filmesN.length + " filmes, " + seriesN.length + " séries). Reprodução disponível após reconectar.");
+        if (global.DeltaflixShell && global.DeltaflixShell.recarregarCatalogoIptv) {
+          global.DeltaflixShell.recarregarCatalogoIptv();
+        }
+        return true;
+      }
       var bruto = global.localStorage.getItem(CHAVE_CATALOGO);
       if (!bruto) { return false; }
       var dados = JSON.parse(bruto);
@@ -1382,6 +1592,7 @@
     conectar: conectar,
     restaurarCatalogo: restaurarCatalogo,
     catalogoAtual: function () { return resultadoAtual; },
+    urlDeReproducao: urlDeReproducao,
     salvarCatalogoLocal: salvarCatalogoLocal,
     autoConectar: function () {
       var salvo;
@@ -1399,7 +1610,10 @@
         cancelarSolicitacoes();
         importarXtream(config, function (erro, resultado) {
           if (!conexaoAtiva || idConexao !== sequenciaConexao) { return; }
-          if (erro) { return; }
+          if (erro) {
+            status("Falha na conexão IPTV: " + String(erro.message || erro), true);
+            return;
+          }
           concluirImportacao(resultado);
         });
       } else {
