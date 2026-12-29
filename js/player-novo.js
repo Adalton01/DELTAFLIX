@@ -54,6 +54,48 @@
   function videoEl() { return el("pn-video-web"); }
   function modoWeb() { return !av(); }
 
+  var __dfBlobUrl = null;
+  function liberarBlob() {
+    if (__dfBlobUrl) {
+      try { global.URL.revokeObjectURL(__dfBlobUrl); } catch (e) { /* ignora */ }
+      __dfBlobUrl = null;
+    }
+  }
+
+  /* Fonte via proxy do backend (modo hospedado): faz POST a /api/stream com o
+   * caminho do stream e recebe os bytes; converte em blob URL para o <video>.
+   * A credencial NUNCA aparece no navegador (o backend a injeta). */
+  function fonteViaProxy(item, aoPronto, aoErro) {
+    var iptv = global.DeltaflixIPTV;
+    var cfg = iptv && iptv.configAtivaBackend ? iptv.configAtivaBackend() : null;
+    var caminho = item.caminhoStream || "";
+    if (!cfg || !caminho) {
+      aoErro("sem_fonte");
+      return;
+    }
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/stream", true);
+    xhr.responseType = "blob";
+    xhr.timeout = 120000;
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.onload = function () {
+      if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
+        liberarBlob();
+        __dfBlobUrl = global.URL.createObjectURL(xhr.response);
+        aoPronto(__dfBlobUrl);
+      } else {
+        aoErro("http_" + xhr.status);
+      }
+    };
+    xhr.onerror = function () { aoErro("rede"); };
+    xhr.ontimeout = function () { aoErro("timeout"); };
+    try {
+      xhr.send(JSON.stringify({ servidor: cfg.servidor, usuario: cfg.usuario, senha: cfg.senha, caminho: caminho }));
+    } catch (e) {
+      aoErro("envio");
+    }
+  }
+
   function tocarWeb(item) {
     var v = videoEl();
     if (!v) {
@@ -63,7 +105,26 @@
     ativo = true;
     pausado = false;
     status("Carregando…", false);
-    v.src = item.url;
+    /* Fonte via proxy (backend) ou URL direta. */
+    if (item.url === "/api/stream" && item.caminhoStream) {
+      fonteViaProxy(
+        item,
+        function (blobUrl) { iniciarVideoWeb(v, blobUrl, item); },
+        function (motivo) {
+          if (motivo === "sem_fonte") {
+            status("Nenhuma fonte de reprodução válida para este conteúdo.", true);
+          } else {
+            status("Não foi possível carregar a fonte (" + motivo + ").", true);
+          }
+        },
+      );
+      return;
+    }
+    iniciarVideoWeb(v, item.url, item);
+  }
+
+  function iniciarVideoWeb(v, src, item) {
+    v.src = src;
     v.currentTime = 0;
     var salvo = ehAoVivo() ? null : progressoDe(chaveItem(item));
     function aoMeta() {
@@ -118,6 +179,7 @@
     copia.url = item.url || item.urlStream || "";
     copia.nome = item.nome || item.titulo || item.name || "";
     copia.id = item.id || item.iptvId || item.streamId || null;
+    copia.caminhoStream = item.caminhoStream || "";
     return copia;
   }
 
@@ -154,6 +216,7 @@
         try { v.pause(); } catch (e0) { /* ignora */ }
         try { v.removeAttribute("src"); v.load(); } catch (e1) { /* ignora */ }
       }
+      liberarBlob();
       return;
     }
     if (!av()) { return; }

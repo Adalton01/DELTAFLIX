@@ -98,10 +98,16 @@
     return melhor;
   }
 
-  /* URL de reprodução de um item VOD/canal da lista ativa (Xtream):
-   * monta a URL em memória com a credencial protegida; nunca persiste. */
+  /* URL de reprodução de um item VOD/canal da lista ativa (Xtream).
+   * - Modo TV (KeyManager): URL direta com credencial em memória.
+   * - Modo hospedado (backend): retorna "/api/stream" e grava o caminho
+   *   (item.caminhoStream) para o player pedir o bytes via proxy (sem
+   *   credencial no navegador). */
   function urlDeReproducao(item) {
     if (!item) { return ""; }
+    if (temBackend() && item.caminhoStream) {
+      return "/api/stream";
+    }
     var config = null;
     try {
       var salvo = buscarConfigSalva();
@@ -120,6 +126,15 @@
     }
     /* Fallback: URL já embutida no item (M3U) ou urlStream do card. */
     return String(item.url || item.urlStream || "");
+  }
+
+  /* Configuração Xtream ativa em memória (para o player montar o proxy). */
+  function configAtivaBackend() {
+    if (!temBackend()) { return null; }
+    if (resultadoAtual && resultadoAtual._configBackend) {
+      return resultadoAtual._configBackend;
+    }
+    return null;
   }
 
   function escolherModo(novoModo) {
@@ -395,6 +410,53 @@
     status("Lista, favoritos IPTV, histórico IPTV e configuração foram removidos.", false);
   }
 
+  /* ---------- Modo hospedado (backend Vercel) vs modo TV (KeyManager) ----------
+   * Na TV existe tizen.keymanager e a chamada pode ir direto ao provedor.
+   * No navegador hospedado (Vercel/HTTPS) NAO ha KeyManager e o provedor
+   * Xtream e HTTP/sem CORS -> Mixed Content/CORS. Nesses casos o frontend
+   * roteia por /api/iptv/connect e /api/stream (server-side). */
+  function temBackend() {
+    return !(global.tizen && global.tizen.keymanager);
+  }
+
+  function origemApi() {
+    /* Mesma origem do app (Vercel). Em file:// ou LAN usa caminho relativo. */
+    return "/api";
+  }
+
+  /* POST JSON ao backend (Vercel Function). */
+  function postBackend(caminho, corpo, callback) {
+    var xhr = new XMLHttpRequest();
+    var concluido = false;
+    requisicoesAbertas.push(xhr);
+    function finalizar(erro, dados) {
+      if (concluido) { return; }
+      concluido = true;
+      var pos = requisicoesAbertas.indexOf(xhr);
+      if (pos >= 0) { requisicoesAbertas.splice(pos, 1); }
+      callback(erro, dados);
+    }
+    xhr.open("POST", origemApi() + caminho, true);
+    xhr.timeout = 45000;
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          finalizar(null, xhr.responseText);
+        } else {
+          finalizar(new Error("HTTP " + xhr.status), xhr.responseText);
+        }
+      }
+    };
+    xhr.onerror = function () { finalizar(new Error("network")); };
+    xhr.ontimeout = function () { finalizar(new Error("timeout")); };
+    try {
+      xhr.send(JSON.stringify(corpo || {}));
+    } catch (e) {
+      finalizar(new Error("network"));
+    }
+  }
+
   function solicitar(url, cabecalhos, callback) {
     var xhr = new XMLHttpRequest();
     var concluido = false;
@@ -465,6 +527,10 @@
 
   function importarXtream(config, callback) {
     var base = config.servidor.replace(/\/+$/g, "");
+    if (temBackend()) {
+      importarXtreamBackend(config, callback);
+      return;
+    }
     var credencial = "?username=" + encodeURIComponent(config.usuario) + "&password=" + encodeURIComponent(config.senha);
     solicitar(base + "/player_api.php" + credencial, null, function (erro, corpo) {
       if (erro) {
@@ -511,6 +577,81 @@
         });
       });
     });
+  }
+
+  /* Importação Xtream via backend (navegador hospedado). Credenciais vão
+   * apenas para /api/iptv/connect (mesma origem, HTTPS); o backend fala com o
+   * provedor server-side e devolve o catálogo sem credencial. */
+  function importarXtreamBackend(config, callback) {
+    var base = config.servidor.replace(/\/+$/g, "");
+    /* 1) Autentica. */
+    postBackend("/iptv/connect", { servidor: base, usuario: config.usuario, senha: config.senha, acao: "auth" }, function (erroAuth, corpoAuth) {
+      if (erroAuth) {
+        callback("Não foi possível conectar ao backend. Verifique a configuração do servidor (DELTAFLIX_IPTV_HOSTS) e a rede.");
+        return;
+      }
+      var auth;
+      try { auth = JSON.parse(corpoAuth); } catch (e) { auth = null; }
+      if (!auth || auth.erro === "host_nao_permitido") {
+        callback("O servidor do provedor não está liberado no backend. Configure DELTAFLIX_IPTV_HOSTS no projeto da Vercel.");
+        return;
+      }
+      if (!auth.auth) {
+        callback("O servidor não validou essa conta Xtream Codes.");
+        return;
+      }
+      /* 2) Busca os endpoints de catálogo. */
+      var pedidos = [
+        ["categorias", "live_categories"], ["canais", "live_streams"],
+        ["categoriasFilmes", "vod_categories"], ["filmes", "vod_streams"],
+        ["categoriasSeries", "series_categories"], ["series", "series_list"],
+      ];
+      var respostas = {};
+      var pendentes = pedidos.length;
+      pedidos.forEach(function (p) {
+        postBackend("/iptv/connect", { servidor: base, usuario: config.usuario, senha: config.senha, acao: p[1] }, function (err, body) {
+          var valor = [];
+          if (!err) { try { valor = JSON.parse(body); } catch (e1) { valor = []; } }
+          if (Object.prototype.toString.call(valor) !== "[object Array]") { valor = []; }
+          respostas[p[0]] = valor;
+          respostas[p[0] + "Falha"] = !!err || Object.prototype.toString.call(valor) !== "[object Array]";
+          pendentes -= 1;
+          if (pendentes) { return; }
+          if (respostas.canaisFalha || respostas.categoriasFalha) {
+            callback("A conta respondeu, mas não foi possível importar a TV ao vivo.");
+            return;
+          }
+          /* No modo backend as URLs de reprodução são montadas como caminho
+           * relativo ao backend (/api/stream), sem credencial no navegador. */
+          var resultado = organizarXtreamBackend(respostas.categorias, respostas.canais, base, config, respostas);
+          resultado._configBackend = { servidor: base, usuario: config.usuario, senha: config.senha };
+          resultado.falhasCatalogo = {
+            filmes: respostas.filmesFalha || respostas.categoriasFilmesFalha,
+            series: respostas.seriesFalha || respostas.categoriasSeriesFalha
+          };
+          callback(null, resultado);
+        });
+      });
+    });
+  }
+
+  /* Igual a organizarXtream, mas usa caminhos de stream via backend. */
+  function organizarXtreamBackend(categorias, canais, base, config, vod) {
+    var resultado = organizarXtream(categorias, canais, base, config, vod);
+    var i;
+    for (i = 0; i < resultado.canais.length; i += 1) {
+      var c = resultado.canais[i];
+      var extC = c.duracao || ""; /* placeholder */
+      c.url = "/api/stream";
+      c.caminhoStream = "live/" + encodeURIComponent(config.usuario) + "/" + encodeURIComponent(config.senha) + "/" + encodeURIComponent(c.id) + (c.extensao ? "." + c.extensao : "");
+    }
+    var j;
+    for (j = 0; j < resultado.filmes.length; j += 1) {
+      resultado.filmes[j].url = resultado.filmes[j].extensao ? "/api/stream" : "";
+      resultado.filmes[j].caminhoStream = resultado.filmes[j].extensao ? ("movie/" + encodeURIComponent(config.usuario) + "/" + encodeURIComponent(config.senha) + "/" + encodeURIComponent(resultado.filmes[j].id) + "." + resultado.filmes[j].extensao) : "";
+    }
+    resultado.epgUrl = "";
+    return resultado;
   }
 
   function organizarXtream(categorias, canais, base, config, vod) {
@@ -1593,6 +1734,7 @@
     restaurarCatalogo: restaurarCatalogo,
     catalogoAtual: function () { return resultadoAtual; },
     urlDeReproducao: urlDeReproducao,
+    configAtivaBackend: configAtivaBackend,
     salvarCatalogoLocal: salvarCatalogoLocal,
     autoConectar: function () {
       var salvo;
