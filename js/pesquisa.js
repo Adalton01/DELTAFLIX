@@ -12,25 +12,57 @@
   }
 
   /* Pesquisa global: título, gênero(s), atores e diretores (quando existirem
-   * nos metadados). Campos ausentes são simplesmente ignorados. */
+   * nos metadados). Case-insensitive, ignora acentos, exige correspondência
+   * de TODAS as palavras digitadas (evita resultados por uma única letra).
+   * Consulta o catálogo próprio e o catálogo IPTV (filmes/séries/canais),
+   * sem duplicar itens. Campos ausentes são ignorados. */
+  function camposDoItem(c) {
+    return [
+      c.titulo,
+      c.nome,
+      c.categoria,
+      (c.generos || []).join ? (c.generos || []).join(" ") : "",
+      c.genero || "",
+      (c.atores || []).join(" "),
+      c.diretor || "",
+    ].join(" ");
+  }
+
   function pesquisar(termo) {
     var t = normalizar(termo);
     var r = [];
     if (!t) {
       return r;
     }
-    var cat = global.DeltaflixData.catalogo;
-    for (var i = 0; i < cat.length; i += 1) {
-      var c = cat[i];
-      var campos = [
-        c.titulo,
-        c.categoria,
-        (c.generos || []).join(" "),
-        (c.atores || []).join(" "),
-        c.diretor || "",
-      ];
-      var texto = normalizar(campos.join(" "));
-      if (texto.indexOf(t) !== -1 && r.indexOf(c) === -1) {
+    /* Todas as palavras do termo devem aparecer no item. */
+    var palavras = t.split(/\s+/).filter(function (p) { return p; });
+    if (!palavras.length) {
+      return r;
+    }
+    function confere(c) {
+      var texto = normalizar(camposDoItem(c));
+      for (var k = 0; k < palavras.length; k += 1) {
+        if (texto.indexOf(palavras[k]) === -1) {
+          return false;
+        }
+      }
+      return true;
+    }
+    var fontes = [];
+    var D = global.DeltaflixData;
+    if (D) {
+      if (D.catalogo) { fontes = fontes.concat(D.catalogo); }
+      if (typeof D.filmesIptv === "function") { fontes = fontes.concat(D.filmesIptv()); }
+      if (typeof D.seriesIptv === "function") { fontes = fontes.concat(D.seriesIptv()); }
+    }
+    var IPTV = global.DeltaflixIPTV;
+    if (IPTV && IPTV.catalogoAtual) {
+      var cat = IPTV.catalogoAtual();
+      if (cat && cat.canais) { fontes = fontes.concat(cat.canais); }
+    }
+    for (var i = 0; i < fontes.length; i += 1) {
+      var c = fontes[i];
+      if (confere(c) && r.indexOf(c) === -1) {
         r.push(c);
       }
     }

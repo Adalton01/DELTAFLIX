@@ -206,7 +206,15 @@
     }
 
     try {
-      console.log("[DELTAFLIX][AVPlay] Abrindo mídia:", item.url);
+      /* Nunca registra a URL completa no console: URLs Xtream contêm
+       * usuário/senha no caminho. Loga apenas o host sem credenciais. */
+      var hostMidia = item.url;
+      try {
+        var semQuery = item.url.split("?")[0];
+        var part = semQuery.split("/");
+        hostMidia = part[0] + "//" + part[2] + "/…";
+      } catch (eHost) { hostMidia = "(oculta)"; }
+      console.log("[DELTAFLIX][AVPlay] Abrindo mídia:", hostMidia);
       av().open(item.url);
       av().setDisplayRect(0, 0, 1920, 1080);
       av().setListener({

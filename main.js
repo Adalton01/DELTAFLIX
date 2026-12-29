@@ -1402,7 +1402,24 @@ function dfGetCatalogLists() {
         }
       }
     } else if (action === "list") {
-      toggleLista(element, heroAtual ? heroAtual.id : null);
+      /* No hero: alterna a lista do destaque. No menu (nav-link): leva à
+       * fileira Minha lista na tela inicial (antes não fazia nada). */
+      if (element && element.className.indexOf("nav-link") !== -1) {
+        mostrarTela("inicio");
+        window.scrollTo(0, 0);
+        var linhaLista = document.querySelector('[data-row="minhalista"]');
+        if (linhaLista && linhaLista.scrollIntoView) {
+          linhaLista.scrollIntoView(false);
+        }
+        var cardLista = document.querySelector(
+          '[data-row="minhalista"] .poster-card',
+        );
+        focusElement(
+          cardLista || linhaLista || document.getElementById("nav-home"),
+        );
+      } else {
+        toggleLista(element, heroAtual ? heroAtual.id : null);
+      }
     } else if (action === "lista-detalhes") {
       alternarListaDetalhes();
     } else if (action === "assistir-detalhes") {
