@@ -1,0 +1,26 @@
+# Exclui do deploy da Vercel apenas o que a aplicação web não precisa.
+# Mantém: index.html, css/, js/, img/, assets/, icon.png, deltaflix-*.css/js.
+backups/
+BACKUPS/
+release/
+out_wgt/
+node_modules/
+.git/
+deltaflix-build/
+.dfx-build/
+.dfx-start/
+build_tv/
+novo-player/
+ferramentas/
+docs/
+testes/
+tools/
+scripts/
+*.md
+*.wgt
+*.bak
+*.txt
+*.log
+.vercel/
+.github/
+backups_sintaxe_*
