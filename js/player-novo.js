@@ -67,9 +67,9 @@
    * A credencial NUNCA aparece no navegador (o backend a injeta). */
   function fonteViaProxy(item, aoPronto, aoErro) {
     var iptv = global.DeltaflixIPTV;
-    var cfg = iptv && iptv.configAtivaBackend ? iptv.configAtivaBackend() : null;
+    var token = iptv && iptv.tokenSessao ? iptv.tokenSessao() : null;
     var caminho = item.caminhoStream || "";
-    if (!cfg || !caminho) {
+    if (!token || !caminho) {
       aoErro("sem_fonte");
       return;
     }
@@ -78,6 +78,7 @@
     xhr.responseType = "blob";
     xhr.timeout = 120000;
     xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.setRequestHeader("X-Dfx-Token", token);
     xhr.onload = function () {
       if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
         liberarBlob();
@@ -90,7 +91,8 @@
     xhr.onerror = function () { aoErro("rede"); };
     xhr.ontimeout = function () { aoErro("timeout"); };
     try {
-      xhr.send(JSON.stringify({ servidor: cfg.servidor, usuario: cfg.usuario, senha: cfg.senha, caminho: caminho }));
+      /* Envia apenas o token e o caminho — credencial fica no servidor. */
+      xhr.send(JSON.stringify({ token: token, caminho: caminho }));
     } catch (e) {
       aoErro("envio");
     }

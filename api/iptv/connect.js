@@ -100,7 +100,26 @@ module.exports = async function (req, res) {
   var usuario = corpo.usuario;
   var senha = corpo.senha;
   var acao = corpo.acao || "auth";
-  if (!servidor || !usuario || !senha) {
+  /* Chamadas com token de sessão (após auth): credenciais vêm do servidor. */
+  var token = corpo.token || req.headers["x-dfx-token"] || "";
+  if (token && acao !== "auth") {
+    var sess = null;
+    await new Promise(function (done) {
+      lib.obterSessao(token, function (s) {
+        sess = s;
+        done();
+      });
+    });
+    if (!sess) {
+      res.statusCode = 401;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ erro: "sessao_invalida" }));
+      return;
+    }
+    servidor = sess.s;
+    usuario = sess.u;
+    senha = sess.p;
+  } else if (!servidor || !usuario || !senha) {
     res.statusCode = 400;
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({ erro: "campos_faltando" }));
@@ -140,16 +159,21 @@ module.exports = async function (req, res) {
     }
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json");
-    /* Para auth, valida e retorna apenas metadados públicos da conta. */
+    /* Para auth, valida e retorna token de sessão (credenciais ficam no servidor). */
     if (acao === "auth") {
       var ui = json.user_info || {};
       var authOk = String(ui.auth) === "1";
+      var sessaoToken = "";
+      if (authOk) {
+        sessaoToken = lib.criarSessao(servidor, usuario, senha, 3600);
+      }
       res.end(
         JSON.stringify({
           auth: authOk,
           status: ui.status || "",
           expira: ui.exp_date || null,
           ativo: !!ui.is_active,
+          token: sessaoToken || null,
         }),
       );
       return;

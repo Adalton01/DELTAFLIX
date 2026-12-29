@@ -128,7 +128,8 @@
     return String(item.url || item.urlStream || "");
   }
 
-  /* Configuração Xtream ativa em memória (para o player montar o proxy). */
+  /* Configuração Xtream ativa em memória (para o player montar o proxy).
+   * Retorna apenas o token de sessão — credenciais ficam no servidor. */
   function configAtivaBackend() {
     if (!temBackend()) { return null; }
     if (resultadoAtual && resultadoAtual._configBackend) {
@@ -136,6 +137,8 @@
     }
     return null;
   }
+  /* Token de sessão ativo (exposto para o player). */
+  function tokenSessao() { return __dfSessaoToken || null; }
 
   function escolherModo(novoModo) {
     modo = novoModo === "m3u" ? "m3u" : "xtream";
@@ -580,11 +583,13 @@
   }
 
   /* Importação Xtream via backend (navegador hospedado). Credenciais vão
-   * apenas para /api/iptv/connect (mesma origem, HTTPS); o backend fala com o
-   * provedor server-side e devolve o catálogo sem credencial. */
+   * apenas uma vez para /api/iptv/connect (acao=auth) via HTTPS; o backend
+   * retorna um token de sessão. As chamadas subsequentes (catálogo) usam o
+   * token — as credenciais ficam exclusivamente no servidor. */
+  var __dfSessaoToken = null;
   function importarXtreamBackend(config, callback) {
     var base = config.servidor.replace(/\/+$/g, "");
-    /* 1) Autentica. */
+    /* 1) Autentica — única vez que credenciais saem do navegador. */
     postBackend("/iptv/connect", { servidor: base, usuario: config.usuario, senha: config.senha, acao: "auth" }, function (erroAuth, corpoAuth) {
       if (erroAuth) {
         callback("Não foi possível conectar ao backend. Verifique a configuração do servidor (DELTAFLIX_IPTV_HOSTS) e a rede.");
@@ -600,7 +605,8 @@
         callback("O servidor não validou essa conta Xtream Codes.");
         return;
       }
-      /* 2) Busca os endpoints de catálogo. */
+      __dfSessaoToken = auth.token || null;
+      /* 2) Busca os endpoints de catálogo usando o token (sem credencial). */
       var pedidos = [
         ["categorias", "live_categories"], ["canais", "live_streams"],
         ["categoriasFilmes", "vod_categories"], ["filmes", "vod_streams"],
@@ -609,7 +615,7 @@
       var respostas = {};
       var pendentes = pedidos.length;
       pedidos.forEach(function (p) {
-        postBackend("/iptv/connect", { servidor: base, usuario: config.usuario, senha: config.senha, acao: p[1] }, function (err, body) {
+        postBackend("/iptv/connect", { token: __dfSessaoToken, acao: p[1] }, function (err, body) {
           var valor = [];
           if (!err) { try { valor = JSON.parse(body); } catch (e1) { valor = []; } }
           if (Object.prototype.toString.call(valor) !== "[object Array]") { valor = []; }
@@ -621,10 +627,8 @@
             callback("A conta respondeu, mas não foi possível importar a TV ao vivo.");
             return;
           }
-          /* No modo backend as URLs de reprodução são montadas como caminho
-           * relativo ao backend (/api/stream), sem credencial no navegador. */
           var resultado = organizarXtreamBackend(respostas.categorias, respostas.canais, base, config, respostas);
-          resultado._configBackend = { servidor: base, usuario: config.usuario, senha: config.senha };
+          resultado._configBackend = { token: __dfSessaoToken };
           resultado.falhasCatalogo = {
             filmes: respostas.filmesFalha || respostas.categoriasFilmesFalha,
             series: respostas.seriesFalha || respostas.categoriasSeriesFalha
@@ -635,20 +639,21 @@
     });
   }
 
-  /* Igual a organizarXtream, mas usa caminhos de stream via backend. */
+  /* Igual a organizarXtream, mas usa caminhos de stream via backend.
+   * O caminhoStream NÃO contém credencial — apenas tipo e ID. O backend
+   * resolve o caminho completo a partir do token de sessão. */
   function organizarXtreamBackend(categorias, canais, base, config, vod) {
     var resultado = organizarXtream(categorias, canais, base, config, vod);
     var i;
     for (i = 0; i < resultado.canais.length; i += 1) {
       var c = resultado.canais[i];
-      var extC = c.duracao || ""; /* placeholder */
       c.url = "/api/stream";
-      c.caminhoStream = "live/" + encodeURIComponent(config.usuario) + "/" + encodeURIComponent(config.senha) + "/" + encodeURIComponent(c.id) + (c.extensao ? "." + c.extensao : "");
+      c.caminhoStream = "live/" + encodeURIComponent(c.id) + (c.extensao ? "." + c.extensao : "");
     }
     var j;
     for (j = 0; j < resultado.filmes.length; j += 1) {
       resultado.filmes[j].url = resultado.filmes[j].extensao ? "/api/stream" : "";
-      resultado.filmes[j].caminhoStream = resultado.filmes[j].extensao ? ("movie/" + encodeURIComponent(config.usuario) + "/" + encodeURIComponent(config.senha) + "/" + encodeURIComponent(resultado.filmes[j].id) + "." + resultado.filmes[j].extensao) : "";
+      resultado.filmes[j].caminhoStream = resultado.filmes[j].extensao ? ("movie/" + encodeURIComponent(resultado.filmes[j].id) + "." + resultado.filmes[j].extensao) : "";
     }
     resultado.epgUrl = "";
     return resultado;
@@ -1735,6 +1740,7 @@
     catalogoAtual: function () { return resultadoAtual; },
     urlDeReproducao: urlDeReproducao,
     configAtivaBackend: configAtivaBackend,
+    tokenSessao: tokenSessao,
     salvarCatalogoLocal: salvarCatalogoLocal,
     autoConectar: function () {
       var salvo;

@@ -59,10 +59,32 @@ module.exports = async function (req, res) {
     res.end(JSON.stringify({ erro: "corpo_invalido" }));
     return;
   }
+  /* Aceita token de sessão (recomendado) OU credenciais diretas (legado).
+   * Com token, as credenciais são resolvidas no servidor — o navegador
+   * nunca precisa enviar usuario/senha de novo. */
+  var token = corpo.token || req.headers["x-dfx-token"] || "";
   var servidor = corpo.servidor;
   var usuario = corpo.usuario;
   var senha = corpo.senha;
   var caminho = corpo.caminho;
+  if (token) {
+    var sess = null;
+    await new Promise(function (done) {
+      lib.obterSessao(token, function (s) {
+        sess = s;
+        done();
+      });
+    });
+    if (!sess) {
+      res.statusCode = 401;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ erro: "sessao_invalida" }));
+      return;
+    }
+    servidor = sess.s;
+    usuario = sess.u;
+    senha = sess.p;
+  }
   if (!servidor || !caminho) {
     res.statusCode = 400;
     res.setHeader("Content-Type", "application/json");

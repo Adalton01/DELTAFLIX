@@ -166,6 +166,171 @@ function fetchXtream(url, usuario, senha, timeoutMs) {
   });
 }
 
+/* ---------- Sessão de credenciais no servidor ----------
+ * O navegador recebe apenas um token aleatório; as credenciais ficam só no
+ * servidor. Compatível com múltiplas instâncias serverless via Redis
+ * (Upstash/Vercel KV). Sem Redis configurado, usa memória local (best-effort
+ * por instância) — funciona para 1 instância, mas não garante entre replicas. */
+var crypto = require("crypto");
+
+function redisUrl() {
+  return (
+    process.env.DELTAFLIX_REDIS_URL || process.env.UPSTASH_REDIS_REST_URL || ""
+  );
+}
+function redisToken() {
+  return (
+    process.env.DELTAFLIX_REDIS_TOKEN ||
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    ""
+  );
+}
+
+/* Armazena credenciais por token. Retorna o token. */
+function criarSessao(servidor, usuario, senha, ttlSegundos) {
+  var token = crypto.randomBytes(24).toString("hex");
+  var ttl = ttlSegundos || 3600;
+  var payload = JSON.stringify({ s: servidor, u: usuario, p: senha });
+  var rUrl = redisUrl();
+  var rTok = redisToken();
+  if (rUrl && rTok) {
+    /* Upstash Redis REST: SET chave valor EX ttl (pipeline simples). */
+    var httpsMod = require("https");
+    try {
+      var u = new URL(rUrl);
+      var body = JSON.stringify([
+        "SET",
+        "dfx:sess:" + token,
+        payload,
+        "EX",
+        String(ttl),
+      ]);
+      var req = httpsMod.request(
+        u,
+        {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + rTok,
+            "Content-Type": "application/json",
+          },
+        },
+        function () {
+          /* fire-and-forget */
+        },
+      );
+      req.on("error", function () {
+        /* fallback silencioso */
+      });
+      req.write(body);
+      req.end();
+    } catch (e) {
+      /* ignora, usa memoria */
+    }
+  }
+  /* Cópia em memória para a instância atual (sempre disponível). */
+  memoriaSessao[token] = { dados: payload, expira: Date.now() + ttl * 1000 };
+  return token;
+}
+
+var memoriaSessao = {};
+
+/* Recupera a sessão (memória local primeiro; depois Redis se configurado). */
+function obterSessao(token, callback) {
+  if (!token || typeof token !== "string" || !/^[a-f0-9]{48}$/.test(token)) {
+    callback(null);
+    return;
+  }
+  var local = memoriaSessao[token];
+  if (local && local.expira > Date.now()) {
+    callback(JSON.parse(local.dados));
+    return;
+  }
+  var rUrl = redisUrl();
+  var rTok = redisToken();
+  if (!rUrl || !rTok) {
+    callback(null);
+    return;
+  }
+  var httpsMod = require("https");
+  try {
+    var u = new URL(rUrl);
+    var req = httpsMod.request(
+      u,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + rTok,
+          "Content-Type": "application/json",
+        },
+      },
+      function (r) {
+        var acc = "";
+        r.on("data", function (c) {
+          acc += c;
+        });
+        r.on("end", function () {
+          try {
+            var j = JSON.parse(acc);
+            if (j && j.result && typeof j.result === "string") {
+              memoriaSessao[token] = {
+                dados: j.result,
+                expira: Date.now() + 60000,
+              };
+              callback(JSON.parse(j.result));
+            } else {
+              callback(null);
+            }
+          } catch (e) {
+            callback(null);
+          }
+        });
+      },
+    );
+    req.on("error", function () {
+      callback(null);
+    });
+    req.write(JSON.stringify(["GET", "dfx:sess:" + token]));
+    req.end();
+  } catch (e) {
+    callback(null);
+  }
+}
+
+/* Expira a sessão (logout). */
+function fecharSessao(token) {
+  if (memoriaSessao[token]) {
+    delete memoriaSessao[token];
+  }
+  var rUrl = redisUrl();
+  var rTok = redisToken();
+  if (rUrl && rTok && token) {
+    var httpsMod = require("https");
+    try {
+      var u = new URL(rUrl);
+      var req = httpsMod.request(
+        u,
+        {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + rTok,
+            "Content-Type": "application/json",
+          },
+        },
+        function () {
+          /* ignora */
+        },
+      );
+      req.on("error", function () {
+        /* ignora */
+      });
+      req.write(JSON.stringify(["DEL", "dfx:sess:" + token]));
+      req.end();
+    } catch (e) {
+      /* ignora */
+    }
+  }
+}
+
 module.exports = {
   cors: cors,
   destinoPermitido: destinoPermitido,
@@ -173,4 +338,7 @@ module.exports = {
   mascarar: mascarar,
   fetchXtream: fetchXtream,
   hostsPermitidos: hostsPermitidos,
+  criarSessao: criarSessao,
+  obterSessao: obterSessao,
+  fecharSessao: fecharSessao,
 };
