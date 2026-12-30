@@ -63,7 +63,7 @@ function montarUrl(servidorBase, usuario, senha, acao, serieId) {
   if (acao === "auth") {
     url = base + "/player_api.php?username=" + u + "&password=" + p;
   } else {
-    url = modelo
+    url = base + "/" + modelo
       .replace("__U__", u)
       .replace("__P__", p)
       .replace("__SID__", encodeURIComponent(serieId || ""));
