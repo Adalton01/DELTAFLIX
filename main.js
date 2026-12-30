@@ -1258,8 +1258,11 @@ function dfGetCatalogLists() {
       return;
     }
     var cats = resumo.categorias || [];
+    var exibidas = 0;
     for (var c = 0; c < cats.length; c += 1) {
       var cat = cats[c];
+      var qtd = cat.canais ? cat.canais.length : 0;
+      if (!qtd) { continue; } /* Não exibir categorias vazias. */
       var chip = document.createElement("button");
       chip.className = "genre-chip focusable";
       chip.setAttribute("data-canal-cat", cat.id || String(c));
@@ -1269,11 +1272,16 @@ function dfGetCatalogLists() {
         (cat.nome || "Sem categoria") +
         "</span>" +
         '<span class="genre-count">' +
-        (cat.canais ? cat.canais.length : 0) +
+        qtd +
         " canal" +
-        (cat.canais && cat.canais.length > 1 ? "is" : "") +
+        (qtd > 1 ? "is" : "") +
         "</span>";
       grid.appendChild(chip);
+      exibidas += 1;
+    }
+    if (!exibidas) {
+      grid.innerHTML =
+        '<p class="row-empty">A lista importada não possui canais em categorias ativas.</p>';
     }
   }
 
