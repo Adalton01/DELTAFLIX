@@ -202,9 +202,15 @@ function dfGetCatalogLists() {
     );
     if (dados.imagem && /^https?:\/\//i.test(dados.imagem)) {
       /* Card com cartaz real da lista IPTV: lazy-load para não disparar
-       * dezenas de requisições de imagem simultâneas na TV. */
+       * dezenas de requisições de imagem simultâneas na TV.
+       * Se a página é HTTPS e a imagem é HTTP (mixed content), roteia
+       * pelo proxy /api/image?url=... para evitar bloqueio do navegador. */
+      var imgSrc = dados.imagem;
+      if (window.location.protocol === "https:" && /^http:\/\//i.test(imgSrc)) {
+        imgSrc = "/api/image?url=" + encodeURIComponent(imgSrc);
+      }
       btn.className += " poster-card-real";
-      btn.setAttribute("data-imagem", dados.imagem);
+      btn.setAttribute("data-imagem", imgSrc);
       btn.innerHTML = posterCapaInnerHTML(dados);
     } else {
       btn.innerHTML = posterInnerHTML(dados);
@@ -745,7 +751,11 @@ function dfGetCatalogLists() {
         };
         art.appendChild(destaqueImg);
       }
-      destaqueImg.src = item.imagem;
+      var heroSrc = item.imagem;
+      if (window.location.protocol === "https:" && /^http:\/\//i.test(heroSrc)) {
+        heroSrc = "/api/image?url=" + encodeURIComponent(heroSrc);
+      }
+      destaqueImg.src = heroSrc;
       destaqueImg.hidden = false;
     } else if (destaqueImg) {
       destaqueImg.hidden = true;
@@ -988,6 +998,10 @@ function dfGetCatalogLists() {
     var backdrop = document.getElementById("det-backdrop");
     var backdropImg = document.getElementById("det-backdrop-img");
     if (item.imagem && /^https?:\/\//i.test(item.imagem)) {
+      var backdropSrc = item.imagem;
+      if (window.location.protocol === "https:" && /^http:\/\//i.test(backdropSrc)) {
+        backdropSrc = "/api/image?url=" + encodeURIComponent(backdropSrc);
+      }
       if (!backdropImg) {
         backdropImg = document.createElement("img");
         backdropImg.id = "det-backdrop-img";
@@ -998,7 +1012,7 @@ function dfGetCatalogLists() {
         };
         backdrop.appendChild(backdropImg);
       }
-      backdropImg.src = item.imagem;
+      backdropImg.src = backdropSrc;
       backdropImg.hidden = false;
     } else if (backdropImg) {
       backdropImg.hidden = true;
@@ -1447,14 +1461,22 @@ function dfGetCatalogLists() {
     if (!item) {
       return;
     }
-    /* Item da lista IPTV com stream pronto: reproduz direto pelo AVPlay. */
-    if (item.iptvId && item.urlStream && item.urlStream.indexOf("/") !== -1) {
+    /* Item da lista IPTV com stream pronto: para FILMES/SÉRIES, abre os
+     * detalhes primeiro (o usuário clica em Assistir para iniciar o player).
+     * Apenas canais ao vivo reproduzem direto (são instantâneos). */
+    if (item.iptvId && item.urlStream && item.tipo !== "serie" && !item.iptvCanal) {
+      /* Filmes IPTV: abre detalhes (não o player direto). */
+      abrirDetalhes(item, origem);
+      return;
+    }
+    if (item.iptvId && item.urlStream && item.iptvCanal) {
+      /* Canal ao vivo: reproduz direto (não tem detalhes separados). */
       if (window.DeltaflixPlayer) {
         window.DeltaflixPlayer.iniciar(
           [item],
           item,
           {},
-          { tipo: item.tipo === "serie" ? "SÉRIE IPTV" : "FILME IPTV" },
+          { tipo: "CANAL IPTV" },
         );
       }
       return;

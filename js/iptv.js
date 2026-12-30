@@ -396,6 +396,8 @@
       global.localStorage.removeItem(CHAVE_CATALOGO_META);
       limparFatiasAntigas();
     } catch (e2) { /* melhor esforço */ }
+    /* Remove a sessão persisted (token + config backend). */
+    salvarSessaoBackend(null, null);
     var perfis = global.DeltaflixPerfis && global.DeltaflixPerfis.perfis();
     if (perfis) {
       for (var i = 0; i < perfis.length; i += 1) {
@@ -615,6 +617,29 @@
    * retorna um token de sessão. As chamadas subsequentes (catálogo) usam o
    * token — as credenciais ficam exclusivamente no servidor. */
   var __dfSessaoToken = null;
+  var CHAVE_TOKEN = "deltaflix.iptv.token.v1";
+  var CHAVE_CONFIG_BACKEND = "deltaflix.iptv.config.backend.v1";
+  function salvarSessaoBackend(token, configBackend) {
+    __dfSessaoToken = token;
+    try {
+      if (token) { global.localStorage.setItem(CHAVE_TOKEN, token); }
+      else { global.localStorage.removeItem(CHAVE_TOKEN); }
+      if (configBackend) {
+        global.localStorage.setItem(CHAVE_CONFIG_BACKEND, JSON.stringify(configBackend));
+      }
+    } catch (e) { /* localStorage cheio: não bloqueia */ }
+  }
+  function restaurarSessaoBackend() {
+    try {
+      var tok = global.localStorage.getItem(CHAVE_TOKEN);
+      var cfg = global.localStorage.getItem(CHAVE_CONFIG_BACKEND);
+      if (tok && cfg) {
+        __dfSessaoToken = tok;
+        return JSON.parse(cfg);
+      }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
   function importarXtreamBackend(config, callback) {
     var base = config.servidor.replace(/\/+$/g, "");
     /* 1) Autentica — única vez que credenciais saem do navegador. */
@@ -634,6 +659,8 @@
         return;
       }
       __dfSessaoToken = auth.token || null;
+      /* Persiste a sessão no localStorage para sobreviver a F5/reabertura. */
+      salvarSessaoBackend(auth.token || null, { servidor: base, usuario: config.usuario });
       /* 2) Busca os endpoints de catálogo usando o token (sem credencial). */
       var pedidos = [
         ["categorias", "live_categories"], ["canais", "live_streams"],
@@ -1779,6 +1806,44 @@
     tokenSessao: tokenSessao,
     salvarCatalogoLocal: salvarCatalogoLocal,
     autoConectar: function () {
+      /* Modo hospedado (backend): restaura sessão do localStorage. */
+      if (temBackend()) {
+        var cfgBackend = restaurarSessaoBackend();
+        if (cfgBackend && __dfSessaoToken) {
+          /* Tenta usar o token salvo para buscar o catálogo. */
+          var idConexao = ++sequenciaConexao;
+          conexaoAtiva = true;
+          cancelarSolicitacoes();
+          var pedidos = [
+            ["categorias", "live_categories"], ["canais", "live_streams"],
+            ["categoriasFilmes", "vod_categories"], ["filmes", "vod_streams"],
+            ["categoriasSeries", "series_categories"], ["series", "series_list"],
+          ];
+          var respostas = {};
+          var pendentes = pedidos.length;
+          pedidos.forEach(function (p) {
+            postBackend("/iptv/connect", { token: __dfSessaoToken, acao: p[1] }, function (err, body) {
+              var valor = normalizarArrayXtream(body);
+              respostas[p[0]] = valor;
+              respostas[p[0] + "Falha"] = !!err;
+              pendentes -= 1;
+              if (pendentes) { return; }
+              if (respostas.canaisFalha || respostas.categoriasFalha) {
+                /* Sessão expirou: limpa e não reconecta automaticamente. */
+                salvarSessaoBackend(null, null);
+                return;
+              }
+              var resultado = organizarXtreamBackend(respostas.categorias, respostas.canais, cfgBackend.servidor, cfgBackend, respostas);
+              resultado._configBackend = { token: __dfSessaoToken };
+              concluirImportacao(resultado);
+            });
+          });
+          return true;
+        }
+        /* Sem token salvo: tenta restaurar do catálogo em cache (localStorage). */
+        return restaurarCatalogo();
+      }
+      /* Modo TV (KeyManager): fluxo original. */
       var salvo;
       try { salvo = buscarConfigSalva(); }
       catch (e) { return false; }
