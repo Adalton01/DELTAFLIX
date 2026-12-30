@@ -72,6 +72,8 @@ function montarUrl(servidorBase, usuario, senha, acao, serieId) {
 }
 
 module.exports = async function (req, res) {
+  /* Catch-all: qualquer erro nao tratado vira resposta JSON em vez de crash. */
+  try {
   lib.cors(req, res);
   if (req.method === "OPTIONS") {
     res.statusCode = 204;
@@ -206,5 +208,14 @@ module.exports = async function (req, res) {
     res.statusCode = 502;
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({ erro: "falha_conexao", detalhe: msg }));
+  }
+  } catch (erroGlobal) {
+    /* Catch-all: erro nao tratado vira resposta JSON. */
+    console.log("[DELTAFLIX][backend] ERRO FATAL: " + (erroGlobal && erroGlobal.message ? erroGlobal.message : String(erroGlobal)));
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ erro: "erro_interno", detalhe: String(erroGlobal && erroGlobal.message || erroGlobal) }));
+    }
   }
 };
