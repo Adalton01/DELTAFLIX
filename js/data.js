@@ -380,6 +380,13 @@
     var r = [],
       i;
     var itens = visiveis(catalogo);
+    /* Inclui também os itens IPTV (filmes/séries) se registrados. */
+    if (typeof api.filmesIptv === "function" && tipo !== "serie") {
+      itens = itens.concat(api.filmesIptv());
+    }
+    if (typeof api.seriesIptv === "function" && tipo !== "filme") {
+      itens = itens.concat(api.seriesIptv());
+    }
     for (i = 0; i < itens.length; i += 1) {
       var c = itens[i];
       if (tipo && c.tipo !== tipo) {

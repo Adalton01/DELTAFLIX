@@ -350,6 +350,10 @@ function dfGetCatalogLists() {
       return section; /* Estado vazio é definido pelo chamador. */
     }
 
+    /* Armazena a lista completa de itens para carregamento progressivo. */
+    section._dfxItens = itens;
+    section._dfxLimiteInicial = Math.min(itens.length, 50);
+
     var controls = document.createElement("div");
     controls.className = "poster-row-wrap";
     var rowId = "poster-row-" + ++sequenciaFileira;
@@ -368,7 +372,14 @@ function dfGetCatalogLists() {
     row.className = "poster-row";
     row.id = rowId;
     row.setAttribute("aria-label", titulo);
-    for (var j = 0; j < itens.length; j += 1) {
+    /* Limita a renderização inicial a 50 cards para evitar travamentos
+     * com catálogos grandes (13k+ itens). O usuário pode navegar
+     * pelas setas para carregar mais cards progressivamente. */
+    var LIMITE_INICIAL = 50;
+    var totalRenderizado = Math.min(itens.length, LIMITE_INICIAL);
+    row.setAttribute("data-total-itens", String(itens.length));
+    row.setAttribute("data-renderizados", String(totalRenderizado));
+    for (var j = 0; j < totalRenderizado; j += 1) {
       row.appendChild(criarCard(itens[j]));
     }
     controls.appendChild(row);
@@ -502,6 +513,24 @@ function dfGetCatalogLists() {
   function moverFileira(row, direction) {
     if (!row) {
       return;
+    }
+    /* Carrega mais cards quando o usuário chega ao fim da parte renderizada
+     * (evita travar com 13k+ itens no DOM de uma vez). */
+    var renderizados = parseInt(row.getAttribute("data-renderizados") || "0", 10);
+    var total = parseInt(row.getAttribute("data-total-itens") || "0", 10);
+    var section = row.parentNode ? row.parentNode.parentNode : null;
+    if (section && section._dfxItens && direction > 0 && renderizados < total) {
+      var cards = row.querySelectorAll(".poster-card");
+      var ultimoVisivel = cards.length ? cards[cards.length - 1].offsetLeft + 400 : 0;
+      if (row.scrollLeft + row.clientWidth >= row.scrollWidth - 200) {
+        /* Usuário chegou ao fim: carrega mais 50 cards. */
+        var novoLimite = Math.min(renderizados + 50, total);
+        for (var ci = renderizados; ci < novoLimite; ci++) {
+          row.appendChild(criarCard(section._dfxItens[ci]));
+        }
+        row.setAttribute("data-renderizados", String(novoLimite));
+        renderizados = novoLimite;
+      }
     }
     var start = row.scrollLeft;
     var end = window.DeltaflixCarousel.destination(
