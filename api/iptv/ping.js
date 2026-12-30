@@ -21,6 +21,7 @@ module.exports = function (req, res) {
       backend: "vercel",
       hosts_configurados: lib.hostsPermitidos().length > 0,
       aberto: process.env.DELTAFLIX_IPTV_ABERTO === "true",
+      sessao_compartilhada: lib.temRedis(),
     }),
   );
 };

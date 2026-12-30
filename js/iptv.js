@@ -528,6 +528,36 @@
     return hash.toString(36);
   }
 
+  function normalizarArrayXtream(body) {
+    var valor = [];
+    if (!body) { return []; }
+    try {
+      var parsed = typeof body === "string" ? JSON.parse(body) : body;
+      if (Array.isArray(parsed)) {
+        valor = parsed;
+      } else if (parsed && typeof parsed === "object") {
+        if (parsed.result && Array.isArray(parsed.result)) {
+          valor = parsed.result;
+        } else if (parsed.categories && Array.isArray(parsed.categories)) {
+          valor = parsed.categories;
+        } else if (parsed.streams && Array.isArray(parsed.streams)) {
+          valor = parsed.streams;
+        } else {
+          var keys = Object.keys(parsed);
+          var isDict = keys.length > 0 && keys.some(function (k) { return typeof parsed[k] === "object" && parsed[k] !== null; });
+          if (isDict) {
+            valor = keys.map(function (k) { return parsed[k]; });
+          } else {
+            valor = [];
+          }
+        }
+      }
+    } catch (e) {
+      valor = [];
+    }
+    return Array.isArray(valor) ? valor : [];
+  }
+
   function importarXtream(config, callback) {
     var base = config.servidor.replace(/\/+$/g, "");
     if (temBackend()) {
@@ -560,11 +590,9 @@
       var pendentes = endpoints.length;
       endpoints.forEach(function (endpoint) {
         solicitar(urlXtream(base, config.usuario, config.senha, endpoint[1]), null, function (err, body) {
-          var valor = [];
-          if (!err) { try { valor = JSON.parse(body); } catch (e1) { valor = []; } }
-          if (Object.prototype.toString.call(valor) !== "[object Array]") { valor = []; }
+          var valor = normalizarArrayXtream(body);
           respostas[endpoint[0]] = valor;
-          respostas[endpoint[0] + "Falha"] = !!err || Object.prototype.toString.call(valor) !== "[object Array]";
+          respostas[endpoint[0] + "Falha"] = !!err || (endpoint[2] && valor.length === 0 && !!err);
           pendentes -= 1;
           if (pendentes) { return; }
           if (respostas.canaisFalha || respostas.categoriasFalha) {
@@ -616,11 +644,9 @@
       var pendentes = pedidos.length;
       pedidos.forEach(function (p) {
         postBackend("/iptv/connect", { token: __dfSessaoToken, acao: p[1] }, function (err, body) {
-          var valor = [];
-          if (!err) { try { valor = JSON.parse(body); } catch (e1) { valor = []; } }
-          if (Object.prototype.toString.call(valor) !== "[object Array]") { valor = []; }
+          var valor = normalizarArrayXtream(body);
           respostas[p[0]] = valor;
-          respostas[p[0] + "Falha"] = !!err || Object.prototype.toString.call(valor) !== "[object Array]";
+          respostas[p[0] + "Falha"] = !!err || ((p[0] === "canais" || p[0] === "categorias") && valor.length === 0 && !!err);
           pendentes -= 1;
           if (pendentes) { return; }
           if (respostas.canaisFalha || respostas.categoriasFalha) {

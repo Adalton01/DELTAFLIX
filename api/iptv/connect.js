@@ -165,8 +165,21 @@ module.exports = async function (req, res) {
       var authOk = String(ui.auth) === "1";
       var sessaoToken = "";
       if (authOk) {
-        sessaoToken = lib.criarSessao(servidor, usuario, senha, 3600);
+        try {
+          sessaoToken = await lib.criarSessao(servidor, usuario, senha, 3600);
+        } catch (eSess) {
+          res.statusCode = 503;
+          res.setHeader("Cache-Control", "no-store");
+          res.end(
+            JSON.stringify({
+              erro: "sessao_indisponivel",
+              dica: "Persistência compartilhada de sessão não disponível.",
+            }),
+          );
+          return;
+        }
       }
+      res.setHeader("Cache-Control", "no-store");
       res.end(
         JSON.stringify({
           auth: authOk,

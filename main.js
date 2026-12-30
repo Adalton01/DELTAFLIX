@@ -144,8 +144,21 @@ function dfGetCatalogLists() {
 
   /* ---------- Renderização de cards e fileiras ---------- */
 
+  function normalizarItemParaCard(item) {
+    return {
+      id: item.id || "",
+      titulo: item.titulo || item.nome || "Sem título",
+      categoria: item.categoria || item.category || "TV",
+      classificacao: item.classificacao || "—",
+      ano: item.ano || "",
+      capa: item.capa || "poster-1",
+      imagem: item.imagem || item.poster || item.logo || "",
+    };
+  }
+
   function posterInnerHTML(item) {
-    var palavras = item.titulo.toUpperCase().split(" ");
+    var dados = normalizarItemParaCard(item);
+    var palavras = dados.titulo.toUpperCase().split(" ");
     var linha1 =
       palavras.length > 1
         ? palavras.slice(0, Math.ceil(palavras.length / 2)).join(" ")
@@ -161,38 +174,40 @@ function dfGetCatalogLists() {
       (linha2 ? "<br/>" + linha2 : "") +
       "</span>" +
       '<span class="poster-number">' +
-      item.classificacao +
-      " · " +
-      item.ano +
+      dados.classificacao +
+      (dados.ano ? " · " + dados.ano : "") +
       "</span></span>" +
       '<span class="poster-info"><span class="poster-title">' +
-      item.titulo +
+      dados.titulo +
       "</span>" +
       '<span class="poster-genre">' +
-      item.categoria +
-      " · " +
-      item.ano +
+      dados.categoria +
+      (dados.ano ? " · " + dados.ano : "") +
       "</span></span>"
     );
   }
 
   function criarCard(item) {
+    var dados = normalizarItemParaCard(item);
     var btn = document.createElement("button");
-    btn.className = "poster-card focusable " + item.capa;
-    btn.setAttribute("data-id", item.id);
-    btn.setAttribute("data-title", item.titulo);
+    btn.className = "poster-card focusable " + dados.capa;
+    btn.setAttribute("data-id", dados.id);
+    btn.setAttribute("data-title", dados.titulo);
     btn.setAttribute(
       "aria-label",
-      item.titulo + ", " + item.categoria + " · " + item.ano,
+      dados.titulo +
+        ", " +
+        dados.categoria +
+        (dados.ano ? " · " + dados.ano : ""),
     );
-    if (item.imagem && /^https?:\/\//i.test(item.imagem)) {
+    if (dados.imagem && /^https?:\/\//i.test(dados.imagem)) {
       /* Card com cartaz real da lista IPTV: lazy-load para não disparar
        * dezenas de requisições de imagem simultâneas na TV. */
       btn.className += " poster-card-real";
-      btn.setAttribute("data-imagem", item.imagem);
-      btn.innerHTML = posterCapaInnerHTML(item);
+      btn.setAttribute("data-imagem", dados.imagem);
+      btn.innerHTML = posterCapaInnerHTML(dados);
     } else {
-      btn.innerHTML = posterInnerHTML(item);
+      btn.innerHTML = posterInnerHTML(dados);
     }
     return btn;
   }
@@ -234,7 +249,8 @@ function dfGetCatalogLists() {
 
   /* Cartaz real (fundo) sobre a arte genérica, com título por cima. */
   function posterCapaInnerHTML(item) {
-    var palavras = item.titulo.toUpperCase().split(" ");
+    var dados = normalizarItemParaCard(item);
+    var palavras = dados.titulo.toUpperCase().split(" ");
     var linha1 =
       palavras.length > 1
         ? palavras.slice(0, Math.ceil(palavras.length / 2)).join(" ")
@@ -250,17 +266,15 @@ function dfGetCatalogLists() {
       (linha2 ? "<br/>" + linha2 : "") +
       "</span>" +
       '<span class="poster-number">' +
-      item.classificacao +
-      " · " +
-      item.ano +
+      dados.classificacao +
+      (dados.ano ? " · " + dados.ano : "") +
       "</span></span>" +
       '<span class="poster-info"><span class="poster-title">' +
-      item.titulo +
+      dados.titulo +
       "</span>" +
       '<span class="poster-genre">' +
-      item.categoria +
-      " · " +
-      item.ano +
+      dados.categoria +
+      (dados.ano ? " · " + dados.ano : "") +
       "</span></span>"
     );
   }
@@ -318,13 +332,18 @@ function dfGetCatalogLists() {
 
     var head = document.createElement("div");
     head.className = "row-heading";
-    head.innerHTML =
-      '<p class="section-kicker">' +
-      kicker +
-      "</p>" +
-      '<h3 class="row-title">' +
-      titulo +
-      ' <span class="heading-arrow">›</span></h3>';
+    var kickerEl = document.createElement("p");
+    kickerEl.className = "section-kicker";
+    kickerEl.textContent = kicker;
+    var titleEl = document.createElement("h3");
+    titleEl.className = "row-title";
+    titleEl.appendChild(document.createTextNode(titulo + " "));
+    var arrowEl = document.createElement("span");
+    arrowEl.className = "heading-arrow";
+    arrowEl.textContent = "›";
+    titleEl.appendChild(arrowEl);
+    head.appendChild(kickerEl);
+    head.appendChild(titleEl);
     section.appendChild(head);
 
     if (itens.length === 0) {
@@ -823,6 +842,10 @@ function dfGetCatalogLists() {
   /* ---------- Tela Explorar ---------- */
 
   function mostrarTela(nome) {
+    if (nome !== "pesquisa" && window.__dfxPesquisaTimer) {
+      window.clearTimeout(window.__dfxPesquisaTimer);
+      window.__dfxPesquisaTimer = null;
+    }
     telaAtual = nome;
     document.getElementById("inicio").hidden = nome !== "inicio";
     document.getElementById("explorar").hidden = nome !== "explorar";
@@ -1361,6 +1384,29 @@ function dfGetCatalogLists() {
 
   function handleCard(id, origem) {
     var item = window.DeltaflixData.porId(id);
+    if (!item && window.DeltaflixIPTV && window.DeltaflixIPTV.catalogoAtual) {
+      var catAtual = window.DeltaflixIPTV.catalogoAtual();
+      var canais = catAtual && catAtual.canais ? catAtual.canais : [];
+      for (var ci = 0; ci < canais.length; ci += 1) {
+        if (String(canais[ci].id) === String(id)) {
+          if (
+            window.DeltaflixParental &&
+            window.DeltaflixParental.isBlocked(canais[ci])
+          ) {
+            showMessage("Este canal está oculto pelas proteções do perfil.");
+            return;
+          }
+          if (window.DeltaflixPlayer && canais[ci].url) {
+            window.DeltaflixPlayer.iniciar(
+              canais,
+              canais[ci],
+              catAtual.epg || {},
+            );
+          }
+          return;
+        }
+      }
+    }
     if (!item) {
       return;
     }
@@ -1568,8 +1614,13 @@ function dfGetCatalogLists() {
       mostrarTela("inicio");
       focusElement(document.getElementById("nav-home"));
     } else if (action === "limpar-pesquisa") {
+      if (window.__dfxPesquisaTimer) {
+        window.clearTimeout(window.__dfxPesquisaTimer);
+        window.__dfxPesquisaTimer = null;
+      }
       var inp = document.getElementById("inp-pesquisa");
       inp.value = "";
+      tecladoAtivo = inp;
       executarPesquisaGlobal("");
       focusElement(inp);
     } else if (action === "limpar-filtros") {
@@ -2833,10 +2884,15 @@ function dfGetCatalogLists() {
   var tecladoLinhas = ["ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ0123", "456789_-"];
 
   function abrirTelaPesquisa() {
+    if (window.__dfxPesquisaTimer) {
+      window.clearTimeout(window.__dfxPesquisaTimer);
+      window.__dfxPesquisaTimer = null;
+    }
     mostrarTela("pesquisa");
+    tecladoAtivo = document.getElementById("inp-pesquisa");
     renderTeclado();
-    document.getElementById("resultados-pesquisa").innerHTML = "";
     document.getElementById("inp-pesquisa").value = "";
+    executarPesquisaGlobal("");
     focusElement(document.querySelector("#teclado-virtual .tecla"));
   }
 
@@ -2862,6 +2918,7 @@ function dfGetCatalogLists() {
 
   function criarTecla(valor, rotulo, especial) {
     var b = document.createElement("button");
+    b.type = "button";
     b.className = "tecla focusable" + (especial ? " tecla-especial" : "");
     b.setAttribute("data-tecla", valor);
     b.textContent = rotulo;
@@ -2869,9 +2926,20 @@ function dfGetCatalogLists() {
   }
 
   function pressionarTecla(valor) {
-    var inp = tecladoAtivo || document.getElementById("inp-pesquisa");
+    var inp =
+      telaAtual === "pesquisa"
+        ? document.getElementById("inp-pesquisa")
+        : telaAtual === "explorar"
+          ? document.getElementById("inp-pesquisa-genero")
+          : tecladoAtivo || document.getElementById("inp-pesquisa");
+    if (!inp) {
+      return;
+    }
+    tecladoAtivo = inp;
     if (valor === "espaco") {
-      inp.value += " ";
+      if (inp.value && inp.value.slice(-1) !== " ") {
+        inp.value += " ";
+      }
     } else if (valor === "apagar") {
       inp.value = inp.value.slice(0, -1);
     } else if (valor === "limpar") {
@@ -2883,9 +2951,15 @@ function dfGetCatalogLists() {
     if (inp.id === "inp-pesquisa") {
       if (window.__dfxPesquisaTimer) {
         window.clearTimeout(window.__dfxPesquisaTimer);
+        window.__dfxPesquisaTimer = null;
       }
       var termoDigitado = inp.value;
+      if (valor === "limpar" || !termoDigitado.replace(/\s/g, "")) {
+        executarPesquisaGlobal(termoDigitado);
+        return;
+      }
       window.__dfxPesquisaTimer = window.setTimeout(function () {
+        window.__dfxPesquisaTimer = null;
         executarPesquisaGlobal(termoDigitado);
       }, 250);
     } else {
@@ -2893,26 +2967,40 @@ function dfGetCatalogLists() {
     }
   }
 
+  function criarMensagemPesquisa(texto) {
+    var p = document.createElement("p");
+    p.className = "row-empty";
+    p.textContent = texto;
+    return p;
+  }
+
   function executarPesquisaGlobal(termo) {
     var cont = document.getElementById("resultados-pesquisa");
     cont.innerHTML = "";
     var limpo = (termo || "").replace(/\s/g, "");
     if (!limpo) {
-      cont.innerHTML =
-        '<p class="row-empty">Digite um termo para pesquisar títulos, gêneros, atores ou diretores.</p>';
+      cont.appendChild(
+        criarMensagemPesquisa(
+          "Digite um termo para pesquisar títulos, gêneros, atores ou diretores.",
+        ),
+      );
       return;
     }
     if (limpo.length < 2) {
-      cont.innerHTML =
-        '<p class="row-empty">Digite pelo menos 2 caracteres para pesquisar.</p>';
+      cont.appendChild(
+        criarMensagemPesquisa(
+          "Digite pelo menos 2 caracteres para pesquisar.",
+        ),
+      );
       return;
     }
     var resultados = window.DeltaflixPesquisa.pesquisar(termo);
     if (resultados.length === 0) {
-      cont.innerHTML =
-        '<p class="row-empty">Nenhum resultado para “' +
-        termo +
-        "”. Tente outro termo.</p>";
+      cont.appendChild(
+        criarMensagemPesquisa(
+          "Nenhum resultado para “" + termo + "”. Tente outro termo.",
+        ),
+      );
       return;
     }
     cont.appendChild(
@@ -2927,10 +3015,8 @@ function dfGetCatalogLists() {
         resultados,
       ),
     );
-    var primeiro = cont.querySelector(".poster-card");
-    if (primeiro) {
-      focusElement(primeiro);
-    }
+    atualizarControlesFileiras(cont);
+    carregarLoteImagens();
   }
 
   /* ---------- Etapa 6: pesquisa/filtros dentro do gênero ---------- */

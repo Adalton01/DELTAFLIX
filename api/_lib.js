@@ -36,9 +36,15 @@ function origensPermitidas() {
 
 function cors(req, res) {
   var origem = req.headers.origin || "";
+  var host = String(req.headers.host || "").toLowerCase();
+  var mesmaOrigem =
+    !!(origem && host) &&
+    (origem.toLowerCase() === "https://" + host ||
+      origem.toLowerCase() === "http://" + host);
   var permitidas = origensPermitidas();
   var liberada =
     !origem ||
+    mesmaOrigem ||
     permitidas.some(function (o) {
       return o === "*" || o.toLowerCase() === origem.toLowerCase();
     });
@@ -69,10 +75,16 @@ function destinoPermitido(urlStr) {
     host === "127.0.0.1" ||
     host === "0.0.0.0" ||
     host === "::1" ||
+    host === "[::1]" ||
     /\.internal$/.test(host) ||
+    /\.local$/.test(host) ||
     /^10\./.test(host) ||
+    /^127\./.test(host) ||
+    /^169\.254\./.test(host) ||
     /^192\.168\./.test(host) ||
-    /^172\.(1[6-9]|2[0-9]|3[01])\./.test(host)
+    /^172\.(1[6-9]|2[0-9]|3[01])\./.test(host) ||
+    /^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\./.test(host) ||
+    /^\[?(?:fe80:|fc00:|fd[0-9a-f]{2}:)/i.test(host)
   ) {
     return false;
   }
@@ -185,79 +197,94 @@ function redisToken() {
     ""
   );
 }
-
-/* Armazena credenciais por token. Retorna o token. */
-function criarSessao(servidor, usuario, senha, ttlSegundos) {
-  var token = crypto.randomBytes(24).toString("hex");
-  var ttl = ttlSegundos || 3600;
-  var payload = JSON.stringify({ s: servidor, u: usuario, p: senha });
-  var rUrl = redisUrl();
-  var rTok = redisToken();
-  if (rUrl && rTok) {
-    /* Upstash Redis REST: SET chave valor EX ttl (pipeline simples). */
-    var httpsMod = require("https");
+function temRedis() {
+  return !!(redisUrl() && redisToken());
+}
+function ehProducao() {
+  return process.env.VERCEL_ENV === "production";
+}
+function chaveSessao() {
+  var segredo = process.env.DELTAFLIX_SESSION_SECRET || "";
+  if (!segredo) {
+    return null;
+  }
+  return crypto.createHash("sha256").update(String(segredo)).digest();
+}
+function cifrarPayload(obj) {
+  var texto = JSON.stringify(obj);
+  var chave = chaveSessao();
+  if (!chave) {
+    return texto;
+  }
+  var iv = crypto.randomBytes(12);
+  var cipher = crypto.createCipheriv("aes-256-gcm", chave, iv);
+  var enc = Buffer.concat([cipher.update(texto, "utf8"), cipher.final()]);
+  var tag = cipher.getAuthTag();
+  return (
+    "enc:v1:" +
+    iv.toString("hex") +
+    ":" +
+    tag.toString("hex") +
+    ":" +
+    enc.toString("hex")
+  );
+}
+function decifrarPayload(bruto) {
+  if (!bruto || typeof bruto !== "string") {
+    return null;
+  }
+  if (bruto.indexOf("enc:v1:") === 0) {
+    var partes = bruto.split(":");
+    if (partes.length !== 5) {
+      return null;
+    }
+    var chave = chaveSessao();
+    if (!chave) {
+      return null;
+    }
     try {
-      var u = new URL(rUrl);
-      var body = JSON.stringify([
-        "SET",
-        "dfx:sess:" + token,
-        payload,
-        "EX",
-        String(ttl),
-      ]);
-      var req = httpsMod.request(
-        u,
-        {
-          method: "POST",
-          headers: {
-            Authorization: "Bearer " + rTok,
-            "Content-Type": "application/json",
-          },
-        },
-        function () {
-          /* fire-and-forget */
-        },
+      var iv = Buffer.from(partes[2], "hex");
+      var tag = Buffer.from(partes[3], "hex");
+      var enc = Buffer.from(partes[4], "hex");
+      var decipher = crypto.createDecipheriv("aes-256-gcm", chave, iv);
+      decipher.setAuthTag(tag);
+      var dec = Buffer.concat([decipher.update(enc), decipher.final()]).toString(
+        "utf8",
       );
-      req.on("error", function () {
-        /* fallback silencioso */
-      });
-      req.write(body);
-      req.end();
+      return JSON.parse(dec);
     } catch (e) {
-      /* ignora, usa memoria */
+      return null;
     }
   }
-  /* Cópia em memória para a instância atual (sempre disponível). */
-  memoriaSessao[token] = { dados: payload, expira: Date.now() + ttl * 1000 };
-  return token;
+  try {
+    return JSON.parse(bruto);
+  } catch (e) {
+    return null;
+  }
 }
 
-var memoriaSessao = {};
-
-/* Recupera a sessão (memória local primeiro; depois Redis se configurado). */
-function obterSessao(token, callback) {
-  if (!token || typeof token !== "string" || !/^[a-f0-9]{48}$/.test(token)) {
-    callback(null);
-    return;
-  }
-  var local = memoriaSessao[token];
-  if (local && local.expira > Date.now()) {
-    callback(JSON.parse(local.dados));
-    return;
-  }
+function redisExec(comando) {
   var rUrl = redisUrl();
   var rTok = redisToken();
   if (!rUrl || !rTok) {
-    callback(null);
-    return;
+    return Promise.reject(new Error("redis_nao_configurado"));
   }
-  var httpsMod = require("https");
-  try {
-    var u = new URL(rUrl);
-    var req = httpsMod.request(
+  return new Promise(function (resolve, reject) {
+    var httpsMod = require("https");
+    var httpMod = require("http");
+    var u;
+    try {
+      u = new URL(rUrl);
+    } catch (e) {
+      reject(new Error("redis_url_invalida"));
+      return;
+    }
+    var cli = u.protocol === "https:" ? httpsMod : httpMod;
+    var req = cli.request(
       u,
       {
         method: "POST",
+        timeout: 6000,
         headers: {
           Authorization: "Bearer " + rTok,
           "Content-Type": "application/json",
@@ -269,31 +296,101 @@ function obterSessao(token, callback) {
           acc += c;
         });
         r.on("end", function () {
+          if (r.statusCode < 200 || r.statusCode >= 300) {
+            reject(new Error("redis_http_" + r.statusCode));
+            return;
+          }
           try {
             var j = JSON.parse(acc);
-            if (j && j.result && typeof j.result === "string") {
-              memoriaSessao[token] = {
-                dados: j.result,
-                expira: Date.now() + 60000,
-              };
-              callback(JSON.parse(j.result));
-            } else {
-              callback(null);
+            if (j && j.error) {
+              reject(new Error("redis_erro"));
+              return;
             }
+            resolve(j ? j.result : null);
           } catch (e) {
-            callback(null);
+            reject(new Error("redis_json_invalido"));
           }
         });
       },
     );
-    req.on("error", function () {
+    req.on("timeout", function () {
+      req.destroy(new Error("redis_timeout"));
+    });
+    req.on("error", function (e) {
+      reject(e);
+    });
+    req.write(JSON.stringify(comando));
+    req.end();
+  });
+}
+
+var memoriaSessao = {};
+
+/* Armazena credenciais por token (cifradas quando DELTAFLIX_SESSION_SECRET
+ * está definido). Aguarda gravação no Redis antes de liberar o token.
+ * Em produção, exige Redis compartilhado (recusa memória local isolada). */
+function criarSessao(servidor, usuario, senha, ttlSegundos) {
+  var ttl = ttlSegundos || 3600;
+  if (ehProducao() && !temRedis()) {
+    return Promise.reject(new Error("sessao_indisponivel"));
+  }
+  var token = crypto.randomBytes(24).toString("hex");
+  var armazenado = cifrarPayload({ s: servidor, u: usuario, p: senha });
+  if (temRedis()) {
+    return redisExec(["SET", "dfx:sess:" + token, armazenado, "EX", String(ttl)]).then(
+      function () {
+        memoriaSessao[token] = {
+          dados: armazenado,
+          expira: Date.now() + ttl * 1000,
+        };
+        return token;
+      },
+    );
+  }
+  memoriaSessao[token] = { dados: armazenado, expira: Date.now() + ttl * 1000 };
+  return Promise.resolve(token);
+}
+
+/* Recupera a sessão (memória local primeiro; depois Redis se configurado). */
+function obterSessao(token, callback) {
+  if (!token || typeof token !== "string" || !/^[a-f0-9]{48}$/.test(token)) {
+    callback(null);
+    return;
+  }
+  if (ehProducao() && !temRedis()) {
+    callback(null);
+    return;
+  }
+  var local = memoriaSessao[token];
+  if (local && local.expira > Date.now()) {
+    callback(decifrarPayload(local.dados));
+    return;
+  }
+  if (local && local.expira <= Date.now()) {
+    delete memoriaSessao[token];
+  }
+  if (!temRedis()) {
+    callback(null);
+    return;
+  }
+  redisExec(["GET", "dfx:sess:" + token])
+    .then(function (res) {
+      if (res && typeof res === "string") {
+        var dec = decifrarPayload(res);
+        if (dec) {
+          memoriaSessao[token] = {
+            dados: res,
+            expira: Date.now() + 60000,
+          };
+          callback(dec);
+          return;
+        }
+      }
+      callback(null);
+    })
+    .catch(function () {
       callback(null);
     });
-    req.write(JSON.stringify(["GET", "dfx:sess:" + token]));
-    req.end();
-  } catch (e) {
-    callback(null);
-  }
 }
 
 /* Expira a sessão (logout). */
@@ -301,34 +398,12 @@ function fecharSessao(token) {
   if (memoriaSessao[token]) {
     delete memoriaSessao[token];
   }
-  var rUrl = redisUrl();
-  var rTok = redisToken();
-  if (rUrl && rTok && token) {
-    var httpsMod = require("https");
-    try {
-      var u = new URL(rUrl);
-      var req = httpsMod.request(
-        u,
-        {
-          method: "POST",
-          headers: {
-            Authorization: "Bearer " + rTok,
-            "Content-Type": "application/json",
-          },
-        },
-        function () {
-          /* ignora */
-        },
-      );
-      req.on("error", function () {
-        /* ignora */
-      });
-      req.write(JSON.stringify(["DEL", "dfx:sess:" + token]));
-      req.end();
-    } catch (e) {
+  if (temRedis() && token && /^[a-f0-9]{48}$/.test(token)) {
+    return redisExec(["DEL", "dfx:sess:" + token]).catch(function () {
       /* ignora */
-    }
+    });
   }
+  return Promise.resolve();
 }
 
 module.exports = {
@@ -338,6 +413,7 @@ module.exports = {
   mascarar: mascarar,
   fetchXtream: fetchXtream,
   hostsPermitidos: hostsPermitidos,
+  temRedis: temRedis,
   criarSessao: criarSessao,
   obterSessao: obterSessao,
   fecharSessao: fecharSessao,

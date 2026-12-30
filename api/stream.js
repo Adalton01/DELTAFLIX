@@ -91,8 +91,19 @@ module.exports = async function (req, res) {
     res.end(JSON.stringify({ erro: "campos_faltando" }));
     return;
   }
+  var caminhoLimpo = String(caminho).replace(/^\/+/, "");
+  if (
+    !/^(?:live|movie|series)\/[A-Za-z0-9._%\-\/]+$/.test(caminhoLimpo) ||
+    caminhoLimpo.indexOf("..") !== -1 ||
+    caminhoLimpo.indexOf("//") !== -1
+  ) {
+    res.statusCode = 400;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ erro: "caminho_invalido" }));
+    return;
+  }
   var base = String(servidor).replace(/\/+$/g, "");
-  var alvo = base + "/" + String(caminho).replace(/^\/+/, "");
+  var alvo = base + "/" + caminhoLimpo;
   if (!lib.destinoPermitido(alvo)) {
     res.statusCode = 403;
     res.setHeader("Content-Type", "application/json");
@@ -104,16 +115,14 @@ module.exports = async function (req, res) {
     urlFinal =
       base +
       "/" +
-      String(caminho)
-        .replace(/^\/+/, "")
-        .replace(
-          /^(movie|live|series)\//,
-          "$1/" +
-            encodeURIComponent(usuario) +
-            "/" +
-            encodeURIComponent(senha) +
-            "/",
-        );
+      caminhoLimpo.replace(
+        /^(movie|live|series)\//,
+        "$1/" +
+          encodeURIComponent(usuario) +
+          "/" +
+          encodeURIComponent(senha) +
+          "/",
+      );
   }
   try {
     var https = require("https");

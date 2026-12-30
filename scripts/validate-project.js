@@ -70,7 +70,8 @@ if (config.indexOf('required_version="4.0"') === -1) { failures.push("Vers√£o m√
   ["testes/etapa10_validacao/teste-epg.js"],
   ["testes/etapa10_validacao/teste-parental.js"],
   ["testes/etapa10_validacao/teste-fileiras.js"],
-  ["testes/etapa10_validacao/teste-persistencia-perfis.js"]
+  ["testes/etapa10_validacao/teste-persistencia-perfis.js"],
+  ["testes/etapa10_validacao/teste-pesquisa.js"]
 ].forEach(function (test) {
   child.execFileSync(process.execPath, [path.join(root, test[0])], { stdio: "inherit", cwd: root });
 });
