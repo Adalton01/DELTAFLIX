@@ -192,6 +192,14 @@ module.exports = async function (req, res) {
       return;
     }
     /* Catálogo: repassa o array já mascarado (sem credencial). */
+    /* Log técnico seguro (sem credencial): tamanho e status da resposta. */
+    console.log(
+      "[DELTAFLIX][backend] acao=" + acao +
+      " host=" + (function () { try { return new URL(servidor).hostname; } catch (e) { return "?"; } })() +
+      " httpStatus=" + r.status +
+      " tamanhoCorpo=" + r.corpo.length +
+      " parseOk=" + (json !== null),
+    );
     res.end(texto);
   } catch (e) {
     var msg = lib.mascarar(e && e.message ? e.message : "erro", usuario, senha);
