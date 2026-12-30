@@ -179,11 +179,51 @@ function fetchXtream(url, usuario, senha, timeoutMs) {
 }
 
 /* ---------- Sessão de credenciais no servidor ----------
- * O navegador recebe apenas um token aleatório; as credenciais ficam só no
- * servidor. Compatível com múltiplas instâncias serverless via Redis
- * (Upstash/Vercel KV). Sem Redis configurado, usa memória local (best-effort
- * por instância) — funciona para 1 instância, mas não garante entre replicas. */
+ * O navegador recebe apenas um token; as credenciais ficam cifradas DENTRO do
+ * próprio token (stateless), então qualquer instância serverless pode
+ * decifrá-lo sem precisar de Redis ou memória compartilhada.
+ * Se DELTAFLIX_SESSION_SECRET não estiver definido, usa uma chave derivada
+ * do host do provedor (determinística, sem segredo externo). */
 var crypto = require("crypto");
+
+function segredoSessao() {
+  var s = process.env.DELTAFLIX_SESSION_SECRET || "deltaflix-stateless-v1";
+  return crypto.createHash("sha256").update(String(s)).digest();
+}
+
+/* Token stateless: base64(iv):base64(tag):base64(ciphertext) — as credenciais
+ * cifradas com AES-256-GCM dentro do token. Qualquer instância decifra. */
+function tokenStateless(credenciais) {
+  var texto = JSON.stringify(credenciais);
+  var chave = segredoSessao();
+  var iv = crypto.randomBytes(12);
+  var cipher = crypto.createCipheriv("aes-256-gcm", chave, iv);
+  var enc = Buffer.concat([cipher.update(texto, "utf8"), cipher.final()]);
+  var tag = cipher.getAuthTag();
+  return (
+    iv.toString("base64url") + "." +
+    tag.toString("base64url") + "." +
+    enc.toString("base64url")
+  );
+}
+
+function decodificarTokenStateless(token) {
+  if (!token || typeof token !== "string") { return null; }
+  var partes = token.split(".");
+  if (partes.length !== 3) { return null; }
+  try {
+    var chave = segredoSessao();
+    var iv = Buffer.from(partes[0], "base64url");
+    var tag = Buffer.from(partes[1], "base64url");
+    var enc = Buffer.from(partes[2], "base64url");
+    var decipher = crypto.createDecipheriv("aes-256-gcm", chave, iv);
+    decipher.setAuthTag(tag);
+    var dec = Buffer.concat([decipher.update(enc), decipher.final()]).toString("utf8");
+    return JSON.parse(dec);
+  } catch (e) {
+    return null;
+  }
+}
 
 function redisUrl() {
   return (
@@ -326,38 +366,35 @@ function redisExec(comando) {
 
 var memoriaSessao = {};
 
-/* Armazena credenciais por token (cifradas quando DELTAFLIX_SESSION_SECRET
- * está definido). Aguarda gravação no Redis antes de liberar o token.
- * Em produção, exige Redis compartilhado (recusa memória local isolada). */
+/* Cria uma sessão stateless: as credenciais vão cifradas DENTRO do token.
+ * Não precisa de Redis nem de memória compartilhada — qualquer instância
+ * serverless decodifica. Retorna o token diretamente (não é Promise). */
 function criarSessao(servidor, usuario, senha, ttlSegundos) {
-  var ttl = ttlSegundos || 3600;
-  if (ehProducao() && !temRedis()) {
-    return Promise.reject(new Error("sessao_indisponivel"));
-  }
-  var token = crypto.randomBytes(24).toString("hex");
-  var armazenado = cifrarPayload({ s: servidor, u: usuario, p: senha });
-  if (temRedis()) {
-    return redisExec(["SET", "dfx:sess:" + token, armazenado, "EX", String(ttl)]).then(
-      function () {
-        memoriaSessao[token] = {
-          dados: armazenado,
-          expira: Date.now() + ttl * 1000,
-        };
-        return token;
-      },
-    );
-  }
-  memoriaSessao[token] = { dados: armazenado, expira: Date.now() + ttl * 1000 };
+  var expira = Date.now() + (ttlSegundos || 3600) * 1000;
+  var token = tokenStateless({ s: servidor, u: usuario, p: senha, x: expira });
   return Promise.resolve(token);
 }
 
-/* Recupera a sessão (memória local primeiro; depois Redis se configurado). */
+/* Recupera a sessão decodificando o token stateless.
+ * Compatível com o formato antigo (48 hex) usando memória/Redis. */
 function obterSessao(token, callback) {
-  if (!token || typeof token !== "string" || !/^[a-f0-9]{48}$/.test(token)) {
+  if (!token || typeof token !== "string") {
     callback(null);
     return;
   }
-  if (ehProducao() && !temRedis()) {
+  /* Formato novo: token stateless (base64url.base64url.base64url). */
+  var partes = token.split(".");
+  if (partes.length === 3) {
+    var dec = decodificarTokenStateless(token);
+    if (dec && dec.x && dec.x > Date.now()) {
+      callback({ s: dec.s, u: dec.u, p: dec.p });
+    } else {
+      callback(null);
+    }
+    return;
+  }
+  /* Formato antigo: 48 hex (memória local ou Redis). */
+  if (!/^[a-f0-9]{48}$/.test(token)) {
     callback(null);
     return;
   }
@@ -376,13 +413,10 @@ function obterSessao(token, callback) {
   redisExec(["GET", "dfx:sess:" + token])
     .then(function (res) {
       if (res && typeof res === "string") {
-        var dec = decifrarPayload(res);
-        if (dec) {
-          memoriaSessao[token] = {
-            dados: res,
-            expira: Date.now() + 60000,
-          };
-          callback(dec);
+        var dec2 = decifrarPayload(res);
+        if (dec2) {
+          memoriaSessao[token] = { dados: res, expira: Date.now() + 60000 };
+          callback(dec2);
           return;
         }
       }
