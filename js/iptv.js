@@ -645,8 +645,18 @@
       pedidos.forEach(function (p) {
         postBackend("/iptv/connect", { token: __dfSessaoToken, acao: p[1] }, function (err, body) {
           var valor = normalizarArrayXtream(body);
+          /* Se o backend retornou um objeto de erro (JSON com "erro"),
+           * tratar como falha mesmo com status 200. */
+          if (!err && body) {
+            try {
+              var parsed = JSON.parse(body);
+              if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && parsed.erro) {
+                err = new Error(parsed.erro);
+              }
+            } catch (eP) { /* nao é JSON ou é array — ok */ }
+          }
           respostas[p[0]] = valor;
-          respostas[p[0] + "Falha"] = !!err || ((p[0] === "canais" || p[0] === "categorias") && valor.length === 0 && !!err);
+          respostas[p[0] + "Falha"] = !!err;
           pendentes -= 1;
           if (pendentes) { return; }
           if (respostas.canaisFalha || respostas.categoriasFalha) {
